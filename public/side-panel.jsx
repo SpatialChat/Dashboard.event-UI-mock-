@@ -22,98 +22,143 @@ const PHOTOS = {
   sarah: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80',
 };
 
-function SidePanel({ activeTab = 'rooms', onTabChange, onClose }) {
+const PANEL_TABS = [
+  { id: 'rooms', icon: 'users', title: 'Rooms', sub: 'Spaces in this event' },
+  { id: 'chat', icon: 'chat', title: 'Chat', sub: 'Live conversation' },
+  { id: 'calendar', icon: 'calendar', title: 'Calendar', sub: 'What’s coming up' },
+];
+
+function SidePanel({ activeTab = 'rooms', onTabChange, onClose, open = true }) {
   const [expanded, setExpanded] = useState({ welcome: true });
   const [activeRoom, setActiveRoom] = useState('welcome');
 
+  const meta = PANEL_TABS.find(t => t.id === activeTab) || PANEL_TABS[0];
+  const isOpen = open !== false;
+
+  const selectTab = (id) => {
+    if (isOpen && activeTab === id) onClose?.();
+    else onTabChange?.(id);
+  };
+
   return (
     <aside
-      className={`side-panel ${activeTab === 'chat' ? 'chat-active' : ''}`}
+      className={`side-panel-dock ${isOpen ? 'is-open' : 'is-closed'} ${activeTab === 'chat' && isOpen ? 'chat-active' : ''}`}
       data-screen-label="Side panel"
     >
-      <div className="panel-header">
-        <span className="panel-title">
-          {activeTab === 'rooms' && 'Rooms'}
-          {activeTab === 'chat' && 'Chat'}
-          {activeTab === 'calendar' && 'Calendar'}
-        </span>
-        <div className="panel-header-tabs">
-          <button
-            className={`panel-tab ${activeTab === 'rooms' ? 'active' : ''}`}
-            onClick={() => onTabChange?.('rooms')}
-            title="Rooms"
-          ><Icon.user size={15}/></button>
-          <button
-            className={`panel-tab ${activeTab === 'chat' ? 'active' : ''}`}
-            onClick={() => onTabChange?.('chat')}
-            title="Chat"
-          ><Icon.chat size={15}/></button>
-          <button
-            className={`panel-tab ${activeTab === 'calendar' ? 'active' : ''}`}
-            onClick={() => onTabChange?.('calendar')}
-            title="Calendar"
-          ><Icon.calendar size={15}/></button>
-        </div>
-      </div>
-
-      {activeTab === 'rooms' && (
-        <>
-          <div className="panel-search">
-            <span className="panel-search-icon"><Icon.search size={14}/></span>
-            <input placeholder="Find Users / Rooms"/>
-          </div>
-
-          <div className="panel-body">
-            {ROOMS.map(room => {
-              const isExpanded = !!expanded[room.id];
-              const isActive = activeRoom === room.id;
-              return (
-                <div key={room.id}>
-                  <div
-                    className={`room-row ${isActive ? 'active' : ''} ${isExpanded ? 'expanded' : ''}`}
-                    onClick={() => {
-                      setActiveRoom(room.id);
-                      if (room.sub) setExpanded(e => ({...e, [room.id]: !e[room.id] }));
-                    }}
-                  >
-                    <span className="room-row-caret">
-                      {room.sub ? <Icon.caretRight size={10}/> : null}
-                    </span>
-                    <span className="room-row-icon">
-                      {room.id === 'work' ? <Icon.whiteboard size={14}/>
-                        : room.id === 'meet' ? <Icon.grid size={14}/>
-                        : <Icon.user size={14}/>}
-                    </span>
-                    <span className="room-name">{room.name}</span>
-                    <span className="room-cap">{room.cap}</span>
-                  </div>
-
-                  {isExpanded && room.sub && room.sub.map(m => (
-                    <div key={m.id} className="member-row">
-                      <span className={`member-avatar ${m.star ? 'star' : ''}`}>R</span>
-                      <span className="member-name">
-                        {m.name}{' '}
-                        {m.you && <span className="member-name-you">(you)</span>}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="panel-footer">
-            <button className="add-room-btn">
-              <Icon.plus size={14}/>
-              Add Room
+      <nav className="side-panel-rail" aria-label="Side panel">
+        {PANEL_TABS.map(t => {
+          const Ic = Icon[t.icon] || Icon.chat;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              className={`side-rail-btn ${activeTab === t.id && isOpen ? 'active' : ''}`}
+              title={t.title}
+              aria-label={t.title}
+              aria-pressed={activeTab === t.id && isOpen}
+              onClick={() => selectTab(t.id)}
+            >
+              <Ic size={18}/>
             </button>
-          </div>
-        </>
-      )}
+          );
+        })}
+        <div className="side-rail-spacer"/>
+        <button
+          type="button"
+          className="side-rail-btn side-rail-toggle"
+          title={isOpen ? 'Collapse panel' : 'Expand panel'}
+          aria-label={isOpen ? 'Collapse panel' : 'Expand panel'}
+          onClick={() => (isOpen ? onClose?.() : onTabChange?.(activeTab || 'rooms'))}
+        >
+          <Icon.caretRight size={16} style={{ transform: isOpen ? 'none' : 'rotate(180deg)' }}/>
+        </button>
+      </nav>
 
-      {activeTab === 'chat' && <ChatPanel/>}
-      {activeTab === 'calendar' && <CalendarPanel/>}
+      {isOpen && (
+        <div className="side-panel-pane">
+          <div className="side-panel-pane-head">
+            <div>
+              <div className="side-panel-pane-title">{meta.title}</div>
+              <div className="side-panel-pane-sub">{meta.sub}</div>
+            </div>
+            <button
+              type="button"
+              className="side-panel-pane-close"
+              onClick={() => onClose?.()}
+              title="Collapse panel"
+              aria-label="Collapse panel"
+            ><Icon.close size={16}/></button>
+          </div>
+
+          {activeTab === 'rooms' && (
+            <>
+              <div className="panel-search">
+                <span className="panel-search-icon"><Icon.search size={14}/></span>
+                <input placeholder="Find users or rooms"/>
+              </div>
+
+              <div className="panel-body">
+                {ROOMS.map(room => {
+                  const isExpanded = !!expanded[room.id];
+                  const isActive = activeRoom === room.id;
+                  return (
+                    <div key={room.id}>
+                      <div
+                        className={`room-row ${isActive ? 'active' : ''} ${isExpanded ? 'expanded' : ''}`}
+                        onClick={() => {
+                          setActiveRoom(room.id);
+                          if (room.sub) setExpanded(e => ({...e, [room.id]: !e[room.id] }));
+                        }}
+                      >
+                        <span className="room-row-caret">
+                          {room.sub ? <Icon.caretRight size={10}/> : null}
+                        </span>
+                        <span className="room-row-icon">
+                          {room.id === 'work' ? <Icon.whiteboard size={14}/>
+                            : room.id === 'meet' ? <Icon.grid size={14}/>
+                            : <Icon.user size={14}/>}
+                        </span>
+                        <span className="room-name">{room.name}</span>
+                        <span className="room-cap">{room.cap}</span>
+                      </div>
+
+                      {isExpanded && room.sub && room.sub.map(m => (
+                        <div key={m.id} className="member-row">
+                          <span className={`member-avatar ${m.star ? 'star' : ''}`}>R</span>
+                          <span className="member-name">
+                            {m.name}{' '}
+                            {m.you && <span className="member-name-you">(you)</span>}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="panel-footer">
+                <button className="add-room-btn">
+                  <Icon.plus size={14}/>
+                  Add Room
+                </button>
+              </div>
+            </>
+          )}
+
+          {activeTab === 'chat' && <ChatPanel/>}
+          {activeTab === 'calendar' && <CalendarPanel/>}
+        </div>
+      )}
     </aside>
+  );
+}
+
+function PanelOpenButton({ onClick, label = 'Open panel' }) {
+  return (
+    <button type="button" className="panel-open-fab" onClick={onClick} title={label} aria-label={label}>
+      <Icon.caretRight size={14} style={{ transform: 'rotate(180deg)' }}/>
+      <span className="panel-open-fab-label">Panel</span>
+    </button>
   );
 }
 
@@ -540,4 +585,4 @@ function nowTime() {
   return `${h}:${m} ${ampm}`;
 }
 
-Object.assign(window, { SidePanel });
+Object.assign(window, { SidePanel, PanelOpenButton });

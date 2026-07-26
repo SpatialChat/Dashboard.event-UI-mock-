@@ -7,7 +7,7 @@ const { useState: useTourState, useEffect: useTourFx, useLayoutEffect: useTourLa
 
 const ADMIN_STEPS = [
   { sel: '.stage-nav-tabs', title: 'Move around the event', body: 'Switch between the Stage, breakout Rooms, the live Agenda and your Sponsors — all from the top nav.', placement: 'bottom' },
-  { sel: '.stage-nav-actions', title: 'See your audience & go live', body: 'Track who is watching and hit Go Live when you’re ready to broadcast to attendees or out to LinkedIn / YouTube.', placement: 'bottom' },
+  { sel: '.stage-nav-actions', title: 'See your audience & go live', body: 'Track who is watching and hit Go Live when you’re ready to broadcast to attendees or YouTube.', placement: 'bottom' },
   { sel: '.stage-canvas', title: 'Your stage canvas', body: 'Speakers, captions and on-stage polls all render here. Customise the backdrop and logo at any time.', placement: 'top' },
   { sel: '.stage-controls', title: 'Run the broadcast', body: 'Mic, camera, captions and stage customisation live in this cluster — your day-of-show essentials.', placement: 'top' },
   { sel: '.stage-record', title: 'Record in HD or 4K', body: 'Pick your quality and start recording. Saved straight to the event when the session ends.', placement: 'top' },

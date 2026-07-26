@@ -4,7 +4,7 @@
 const { useState: useEidState } = React;
 
 // ---------- Charts ----------
-function AreaConcurrency({ data, peak, accent = 'var(--brand-indigo)' }) {
+function AreaConcurrency({ data, peak, accent = 'var(--plat-ink)' }) {
   const W = 640, H = 190, padX = 6, padTop = 18, padB = 26;
   const innerW = W - padX * 2, innerH = H - padTop - padB;
   const max = Math.ceil((peak + 6) / 10) * 10;
@@ -94,10 +94,10 @@ const ACTION_ICONS = { chat: Icon.chat, mic: Icon.mic, cam: Icon.cam, share: Ico
 
 function KpiStrip({ k }) {
   const items = [
-    { ico: Icon.users, tint: '#5B5BF5', label: 'Unique Attendees', value: k.uniqueAttendees, sub: k.attendeeMix },
+    { ico: Icon.users, tint: '#3F3F46', label: 'Unique Attendees', value: k.uniqueAttendees, sub: k.attendeeMix },
     { ico: Icon.broadcast, tint: '#16A34A', label: 'Peak Concurrency', value: k.peakConcurrency, sub: 'Simultaneous presence' },
     { ico: Icon.clock, tint: '#F59E0B', label: 'Average Dwell', value: k.avgDwell, unit: 'm', sub: `Median ${k.medianDwell}m` },
-    { ico: Icon.grid, tint: '#7C3AED', label: 'Exploration Rate', value: k.explorationRate, unit: '%', sub: `${k.avgRooms} avg rooms` },
+    { ico: Icon.grid, tint: '#52525B', label: 'Exploration Rate', value: k.explorationRate, unit: '%', sub: `${k.avgRooms} avg rooms` },
     { ico: Icon.chat, tint: '#EF4444', label: 'Interaction Rate', value: k.interactionRate, unit: '%', sub: 'Tracked actions' },
   ];
   return (

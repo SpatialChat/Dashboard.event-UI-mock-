@@ -1,57 +1,71 @@
 /* global React, Icon */
-// Integrations marketplace — Goldcast / Zuddl style, in SpatialChat theme.
-// Brand-colored letter marks (no external logos), categories, search, connect state.
+// Integrations — catalog with real brand logos (no redrawn / fake marks).
 
 const { useState: useIntState, useMemo: useIntMemo } = React;
 
-// mark: short text shown in the colored tile; bg: brand color
+// Kept to what top event platforms (Goldcast / Zuddl / Livestorm) typically offer.
+// Prefer official square brand marks (not monochrome recreations / not tiny wordmarks).
+const wikiLogo = (file) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=256`;
+const domainLogo = (domain) => `https://www.google.com/s2/favicons?sz=128&domain_url=${encodeURIComponent(`https://${domain}`)}`;
+
 const INTEGRATIONS = [
-  // CRM
-  { id: 'salesforce', name: 'Salesforce', cat: 'CRM', mark: 'sf', bg: '#00A1E0', desc: 'Sync registrants, attendance and engagement to leads & campaigns.', popular: true, connected: true },
-  { id: 'hubspot', name: 'HubSpot', cat: 'CRM', mark: 'H', bg: '#FF7A59', desc: 'Push attendees into workflows and score them on event activity.', popular: true, connected: true },
-  { id: 'pipedrive', name: 'Pipedrive', cat: 'CRM', mark: 'P', bg: '#1A1A1A', desc: 'Create deals from registrations and track event-sourced pipeline.' },
-  { id: 'dynamics', name: 'MS Dynamics', cat: 'CRM', mark: 'D', bg: '#002050', desc: 'Two-way contact sync with Microsoft Dynamics 365.' },
+  { id: 'salesforce', name: 'Salesforce', cat: 'CRM', domain: 'salesforce.com', color: '#00A1E0', logo: './assets/brands/salesforce.svg', desc: 'Sync registrants, attendance and engagement to leads & campaigns.', popular: true, connected: true },
+  { id: 'hubspot', name: 'HubSpot', cat: 'CRM', domain: 'hubspot.com', color: '#FF7A59', logo: domainLogo('hubspot.com'), desc: 'Push attendees into workflows and score them on event activity.', popular: true, connected: true },
+  { id: 'pipedrive', name: 'Pipedrive', cat: 'CRM', domain: 'pipedrive.com', color: '#017737', logo: domainLogo('pipedrive.com'), desc: 'Create deals from registrations and track event-sourced pipeline.' },
+  { id: 'marketo', name: 'Marketo', cat: 'Marketing', domain: 'marketo.com', color: '#EB1000', logo: domainLogo('marketo.com'), desc: 'Send attendance & engagement into Marketo programs.', popular: true },
 
-  // Marketing automation
-  { id: 'marketo', name: 'Marketo', cat: 'Marketing', mark: 'M', bg: '#5C4C9F', desc: 'Send attendance & engagement as activities into Marketo programs.', popular: true },
-  { id: 'pardot', name: 'Pardot', cat: 'Marketing', mark: 'pd', bg: '#0085CA', desc: 'Map event signals to Account Engagement scoring.' },
-  { id: 'mailchimp', name: 'Mailchimp', cat: 'Marketing', mark: 'mc', bg: '#FFE01B', fg: '#1A1A1A', desc: 'Add registrants to audiences and trigger follow-up journeys.' },
-  { id: 'activecampaign', name: 'ActiveCampaign', cat: 'Marketing', mark: 'AC', bg: '#356AE6', desc: 'Automate post-event nurture based on session attendance.' },
+  { id: 'zoom', name: 'Zoom', cat: 'Streaming', domain: 'zoom.us', color: '#2D8CFF', logo: domainLogo('zoom.us'), desc: 'Import Zoom webinar registrants and stream into the stage.', popular: true },
+  { id: 'youtube', name: 'YouTube Live', cat: 'Streaming', domain: 'youtube.com', color: '#FF0000', logo: wikiLogo('YouTube_full-color_icon_(2017).svg'), desc: 'Simulcast your stage and publish recordings to YouTube.' },
+  { id: 'slack', name: 'Slack', cat: 'Productivity', domain: 'slack.com', color: '#4A154B', logo: wikiLogo('Slack_icon_2019.svg'), desc: 'Post registrations, alerts and recordings to channels.', popular: true, connected: true },
+  { id: 'gcal', name: 'Google Calendar', cat: 'Productivity', domain: 'calendar.google.com', color: '#4285F4', logo: wikiLogo('Google_Calendar_icon_(2020).svg'), desc: 'Add events to attendee calendars with one click.' },
+  { id: 'outlook', name: 'Outlook', cat: 'Productivity', domain: 'outlook.office.com', color: '#0078D4', logo: wikiLogo('Microsoft_Office_Outlook_(2018–present).svg'), desc: 'Calendar invites and reminders for Microsoft 365.' },
 
-  // Video & webinar
-  { id: 'zoom', name: 'Zoom', cat: 'Video', mark: 'Z', bg: '#2D8CFF', desc: 'Import Zoom webinar registrants and stream into the stage.', popular: true },
-  { id: 'youtube', name: 'YouTube', cat: 'Video', mark: '▶', bg: '#FF0000', desc: 'Auto-publish recordings and Shorts to your channel.' },
-  { id: 'vimeo', name: 'Vimeo', cat: 'Video', mark: 'V', bg: '#1AB7EA', desc: 'Host and embed session replays from your Vimeo library.' },
-  { id: 'wistia', name: 'Wistia', cat: 'Video', mark: 'W', bg: '#54BBFF', desc: 'Send recordings to Wistia with engagement tracking.' },
-
-  // Engagement
-  { id: 'slido', name: 'Slido', cat: 'Engagement', mark: 'sli', bg: '#3B5AFE', desc: 'Run live polls and Q&A and sync results to your reports.', popular: true },
-  { id: 'kahoot', name: 'Kahoot!', cat: 'Engagement', mark: 'K', bg: '#46178F', desc: 'Embed interactive quizzes directly on the stage.' },
-  { id: 'mentimeter', name: 'Mentimeter', cat: 'Engagement', mark: 'Me', bg: '#1A1A2E', desc: 'Add word clouds and live voting to any session.' },
-  { id: 'mindmeister', name: 'MindMeister', cat: 'Engagement', mark: 'mm', bg: '#00B4A0', desc: 'Collaborative mind-mapping in breakout rooms.' },
-
-  // Productivity
-  { id: 'slack', name: 'Slack', cat: 'Productivity', mark: '#', bg: '#4A154B', desc: 'Post event alerts, registrations and recordings to channels.', popular: true, connected: true },
-  { id: 'gcal', name: 'Google Calendar', cat: 'Productivity', mark: '31', bg: '#4285F4', desc: 'Add events to attendee calendars with one click.' },
-  { id: 'outlook', name: 'Outlook', cat: 'Productivity', mark: 'O', bg: '#0078D4', desc: 'Calendar invites and reminders for Microsoft 365 users.' },
-  { id: 'notion', name: 'Notion', cat: 'Productivity', mark: 'N', bg: '#1A1A1A', desc: 'Sync agendas and speaker notes into your Notion workspace.' },
-
-  // Analytics & data
-  { id: 'ga', name: 'Google Analytics', cat: 'Analytics', mark: 'GA', bg: '#E8710A', desc: 'Track registration funnels and landing-page conversion.' },
-  { id: 'segment', name: 'Segment', cat: 'Analytics', mark: 'Se', bg: '#52BD94', desc: 'Stream event data to every tool in your CDP.' },
-  { id: 'mixpanel', name: 'Mixpanel', cat: 'Analytics', mark: 'mp', bg: '#7856FF', desc: 'Analyze attendee behavior and cohort retention.' },
-  { id: 'snowflake', name: 'Snowflake', cat: 'Analytics', mark: '❄', bg: '#29B5E8', desc: 'Pipe raw event data into your warehouse for BI.' },
-  { id: '6sense', name: '6sense', cat: 'Analytics', mark: '6', bg: '#00C2CB', desc: 'Enrich attendees with intent and account data.', popular: true },
-
-  // Automation & payments
-  { id: 'zapier', name: 'Zapier', cat: 'Automation', mark: 'Zap', bg: '#FF4F00', desc: 'Connect SpatialChat to 6,000+ apps with no code.', popular: true },
-  { id: 'make', name: 'Make', cat: 'Automation', mark: 'mk', bg: '#6D00CC', desc: 'Build advanced multi-step event automations.' },
-  { id: 'workato', name: 'Workato', cat: 'Automation', mark: 'wk', bg: '#43D1B1', desc: 'Enterprise-grade recipes across your stack.' },
-  { id: 'stripe', name: 'Stripe', cat: 'Payments', mark: 'S', bg: '#635BFF', desc: 'Sell paid tickets and reconcile event revenue.', connected: true },
-  { id: 'paypal', name: 'PayPal', cat: 'Payments', mark: 'PP', bg: '#003087', desc: 'Accept ticket payments worldwide.' },
+  { id: 'zapier', name: 'Zapier', cat: 'Automation', domain: 'zapier.com', color: '#FF4F00', logo: domainLogo('zapier.com'), desc: 'Connect SpatialChat to thousands of apps without code.', popular: true },
+  { id: 'stripe', name: 'Stripe', cat: 'Payments', domain: 'stripe.com', color: '#635BFF', logo: domainLogo('stripe.com'), desc: 'Sell paid tickets and reconcile event revenue.', connected: true },
 ];
 
-const CATEGORIES = ['All', 'CRM', 'Marketing', 'Video', 'Engagement', 'Productivity', 'Analytics', 'Automation', 'Payments'];
+const CATEGORIES = ['All', 'CRM', 'Marketing', 'Streaming', 'Productivity', 'Automation', 'Payments'];
+
+function brandLogoUrl(it) {
+  if (it.logo) return it.logo;
+  return `https://www.google.com/s2/favicons?sz=128&domain_url=${encodeURIComponent(`https://${it.domain}`)}`;
+}
+
+function IntIcon({ it, size = 'md' }) {
+  const dim = size === 'lg' ? 56 : size === 'sm' ? 34 : 48;
+  const icon = size === 'lg' ? 34 : size === 'sm' ? 20 : 28;
+  const tint = it.color || '#111';
+  const fallback = `https://www.google.com/s2/favicons?sz=128&domain_url=${encodeURIComponent(`https://${it.domain}`)}`;
+
+  return (
+    <span
+      className={`int-ico ${size}`}
+      style={{
+        width: dim,
+        height: dim,
+        background: '#fff',
+        boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${tint} 14%, transparent), 0 1px 2px rgba(15,15,20,0.04)`,
+      }}
+      aria-hidden
+    >
+      <img
+        className="int-brand-img"
+        src={brandLogoUrl(it)}
+        alt=""
+        width={icon}
+        height={icon}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={(e) => {
+          if (e.currentTarget.dataset.fallback === '1') return;
+          e.currentTarget.dataset.fallback = '1';
+          e.currentTarget.src = fallback;
+        }}
+      />
+    </span>
+  );
+}
 
 function IntegrationsPage() {
   const [cat, setCat] = useIntState('All');
@@ -64,98 +78,117 @@ function IntegrationsPage() {
   const [toast, setToast] = useIntState(null);
 
   const toggle = (it) => {
-    setConnected(c => {
-      const next = { ...c, [it.id]: !c[it.id] };
-      return next;
-    });
+    setConnected(c => ({ ...c, [it.id]: !c[it.id] }));
     setToast(`${it.name} ${connected[it.id] ? 'disconnected' : 'connected'}`);
     clearTimeout(window.__intToast);
     window.__intToast = setTimeout(() => setToast(null), 1800);
   };
 
-  const connectedCount = Object.values(connected).filter(Boolean).length;
-
+  const connectedList = INTEGRATIONS.filter(i => connected[i.id]);
+  const featured = INTEGRATIONS.filter(i => i.popular).slice(0, 6);
   const filtered = useIntMemo(() => INTEGRATIONS.filter(it => {
     const okCat = cat === 'All' || it.cat === cat;
     const okQ = !q || it.name.toLowerCase().includes(q.toLowerCase()) || it.desc.toLowerCase().includes(q.toLowerCase());
     return okCat && okQ;
   }), [cat, q]);
 
-  const popular = INTEGRATIONS.filter(i => i.popular).slice(0, 4);
-
   return (
-    <>
+    <div className="int-page">
       <div className="plat-page-head">
         <div>
           <h1 className="plat-page-title">Integrations</h1>
-          <div className="plat-page-sub">Connect SpatialChat to the tools your team already runs on</div>
+          <div className="plat-page-sub">Connect SpatialChat to the stack your team already runs</div>
         </div>
-        <button className="plat-cta" onClick={() => setToast('Browse the developer API')}>
-          <Icon.code size={16}/> Build with API
+        <button className="plat-cta ghost" onClick={() => setToast('API docs opened')}>
+          <Icon.code size={15}/> Developer API
         </button>
       </div>
 
-      {/* Stat strip */}
-      <div className="int-stats">
-        <div className="int-stat"><div className="int-stat-val">{connectedCount}</div><div className="int-stat-lbl">Connected</div></div>
-        <div className="int-stat"><div className="int-stat-val">{INTEGRATIONS.length}+</div><div className="int-stat-lbl">Available</div></div>
-        <div className="int-stat"><div className="int-stat-val">8</div><div className="int-stat-lbl">Categories</div></div>
-        <div className="int-stat"><div className="int-stat-val">6,000+</div><div className="int-stat-lbl">Apps via Zapier</div></div>
-      </div>
-
-      {/* Featured */}
-      {cat === 'All' && !q && (
-        <div className="int-featured">
-          <div className="int-featured-head">
-            <span className="int-section-title">Most popular</span>
+      {connectedList.length > 0 && (
+        <section className="int-connected">
+          <div className="int-section-head">
+            <h2 className="int-section-title">Connected</h2>
+            <span className="int-section-meta">{connectedList.length} active</span>
           </div>
-          <div className="int-featured-grid">
-            {popular.map(it => (
-              <div key={it.id} className="int-feat-card">
-                <span className="int-mark lg" style={{ background: it.bg, color: it.fg || '#fff' }}>{it.mark}</span>
-                <div className="int-feat-name">{it.name}</div>
-                <div className="int-feat-cat">{it.cat}</div>
-                <button
-                  className={`int-connect ${connected[it.id] ? 'on' : ''}`}
-                  onClick={() => toggle(it)}>
-                  {connected[it.id] ? <><Icon.check size={14}/> Connected</> : 'Connect'}
-                </button>
+          <div className="int-connected-grid">
+            {connectedList.map(it => (
+              <div key={it.id} className="int-conn-card">
+                <IntIcon it={it} size="sm"/>
+                <div className="int-conn-meta">
+                  <div className="int-conn-name">{it.name}</div>
+                  <div className="int-conn-status"><span className="int-dot"/> Synced</div>
+                </div>
+                <button type="button" className="int-conn-manage" onClick={() => toggle(it)}>Manage</button>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Toolbar */}
+      {cat === 'All' && !q && (
+        <section className="int-featured">
+          <div className="int-section-head">
+            <h2 className="int-section-title">Featured</h2>
+            <span className="int-section-meta">Most used with SpatialChat</span>
+          </div>
+          <div className="int-feat-grid">
+            {featured.map(it => (
+              <article key={it.id} className="int-feat-card">
+                <div className="int-feat-top">
+                  <IntIcon it={it} size="lg"/>
+                  {connected[it.id] && <span className="int-pill ok">Connected</span>}
+                </div>
+                <h3 className="int-feat-name">{it.name}</h3>
+                <p className="int-feat-desc">{it.desc}</p>
+                <div className="int-feat-foot">
+                  <span className="int-feat-cat">{it.cat}</span>
+                  <button
+                    type="button"
+                    className={`int-connect ${connected[it.id] ? 'on' : 'primary'}`}
+                    onClick={() => toggle(it)}
+                  >
+                    {connected[it.id] ? <><Icon.check size={13}/> Connected</> : 'Connect'}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       <div className="int-toolbar">
         <div className="int-search">
-          <span className="int-search-ico"><Icon.search size={16}/></span>
+          <span className="int-search-ico"><Icon.search size={15}/></span>
           <input placeholder="Search integrations…" value={q} onChange={e => setQ(e.target.value)}/>
         </div>
-      </div>
-      <div className="int-cats">
-        {CATEGORIES.map(c => (
-          <button key={c} className={`int-cat ${cat === c ? 'active' : ''}`} onClick={() => setCat(c)}>{c}</button>
-        ))}
+        <div className="int-cats" role="tablist">
+          {CATEGORIES.map(c => (
+            <button key={c} type="button" role="tab" aria-selected={cat === c} className={`int-cat ${cat === c ? 'active' : ''}`} onClick={() => setCat(c)}>{c}</button>
+          ))}
+        </div>
       </div>
 
-      {/* Grid */}
       <div className="int-grid">
         {filtered.map(it => (
-          <div key={it.id} className="int-card">
+          <article key={it.id} className="int-card">
             <div className="int-card-top">
-              <span className="int-mark" style={{ background: it.bg, color: it.fg || '#fff' }}>{it.mark}</span>
-              {connected[it.id] && <span className="int-badge"><span className="int-badge-dot"/> Connected</span>}
+              <IntIcon it={it}/>
+              <div className="int-card-badges">
+                {it.popular && <span className="int-pill">Popular</span>}
+                {connected[it.id] && <span className="int-pill ok">Connected</span>}
+              </div>
             </div>
-            <div className="int-card-name">{it.name}</div>
+            <h3 className="int-card-name">{it.name}</h3>
             <div className="int-card-cat">{it.cat}</div>
-            <div className="int-card-desc">{it.desc}</div>
+            <p className="int-card-desc">{it.desc}</p>
             <button
-              className={`int-connect ${connected[it.id] ? 'on' : ''}`}
-              onClick={() => toggle(it)}>
-              {connected[it.id] ? <><Icon.check size={14}/> Connected</> : <><Icon.plus size={14}/> Connect</>}
+              type="button"
+              className={`int-connect ${connected[it.id] ? 'on' : 'primary'}`}
+              onClick={() => toggle(it)}
+            >
+              {connected[it.id] ? <><Icon.check size={13}/> Connected</> : 'Connect'}
             </button>
-          </div>
+          </article>
         ))}
       </div>
 
@@ -163,22 +196,21 @@ function IntegrationsPage() {
         <div className="plat-empty" style={{ marginTop: 8 }}>
           <div className="plat-empty-ico"><Icon.search size={26}/></div>
           <div className="plat-empty-title">No integrations found</div>
-          <div className="plat-empty-text">Try a different search or category — or request it from our team.</div>
+          <div className="plat-empty-text">Try another search or category.</div>
         </div>
       )}
 
-      {/* Request CTA */}
       <div className="int-request">
-        <div className="int-request-ico"><Icon.plus size={20}/></div>
-        <div style={{ flex: 1 }}>
-          <div className="int-request-title">Don't see what you need?</div>
-          <div className="int-request-sub">Tell us which tool to connect next, or build it yourself with our REST API & webhooks.</div>
+        <div className="int-request-ico"><Icon.plus size={18}/></div>
+        <div className="int-request-copy">
+          <div className="int-request-title">Need another integration?</div>
+          <div className="int-request-sub">Request it from our team, or build with the SpatialChat REST API and webhooks.</div>
         </div>
-        <button className="plat-cta ghost" onClick={() => setToast('Request sent to our team')}>Request integration</button>
+        <button type="button" className="plat-cta ghost" onClick={() => setToast('Request sent')}>Request</button>
       </div>
 
       {toast && <div className="toast">{toast}</div>}
-    </>
+    </div>
   );
 }
 

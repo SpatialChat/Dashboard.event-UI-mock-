@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 140" role="img" aria-label="Stanford University">
+  <image href="stanford-cardinal.svg" x="2" y="3" width="88" height="134" preserveAspectRatio="xMidYMid meet"/>
+  <g fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif">
+    <text x="97" y="75" font-size="72" letter-spacing="-3">Stanford</text>
+    <text x="132" y="128" font-size="49" letter-spacing="-1.5">University</text>
+  </g>
+</svg>

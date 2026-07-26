@@ -138,13 +138,13 @@ function ChangePlanModal({ onClose, onToast }) {
    ============================================================ */
 const WIZ_STEPS = ['Details', 'Space & Rooms', 'Registration', 'Review'];
 const ROOM_TYPES = [
-  { type: 'Stage', icon: Icon.broadcast, color: '#5B5BF5' },
+  { type: 'Stage', icon: Icon.broadcast, color: '#3F3F46' },
   { type: 'Spatial', icon: Icon.grid, color: '#16A34A' },
   { type: 'Breakout', icon: Icon.users, color: '#F59E0B' },
-  { type: 'Networking', icon: Icon.share, color: '#7C3AED' },
+  { type: 'Networking', icon: Icon.share, color: '#52525B' },
 ];
 const TEMPLATES = [
-  { id: 'conference', name: 'Conference', desc: 'Keynote stage + breakout rooms + networking', icon: Icon.broadcast, color: '#5B5BF5',
+  { id: 'conference', name: 'Conference', desc: 'Keynote stage + breakout rooms + networking', icon: Icon.broadcast, color: '#3F3F46',
     rooms: [{ name: 'Keynote Room', type: 'Stage' }, { name: 'Breakout A', type: 'Breakout' }, { name: 'Breakout B', type: 'Breakout' }, { name: 'Networking Lounge', type: 'Networking' }] },
   { id: 'workshop', name: 'Workshop', desc: 'Stage + collaborative table rooms', icon: Icon.whiteboard, color: '#16A34A',
     rooms: [{ name: 'Main Stage', type: 'Stage' }, { name: 'Table Room 1', type: 'Spatial' }, { name: 'Table Room 2', type: 'Spatial' }] },
@@ -158,12 +158,22 @@ const TEMPLATES = [
 let _fid = 100;
 const nid = () => ++_fid;
 
-function CreateEventModal({ onClose, onToast, inline, eventType }) {
-  const [eventName, setEventName] = useModalState('Untitled event');
+function CreateEventModal({ onClose, onToast, inline, eventType, editEvent, initialView }) {
+  const isEdit = !!editEvent;
+  const [eventName, setEventName] = useModalState(editEvent?.name || 'New event');
   const [sel, setSel] = useModalState('reg');
   const [published, setPublished] = useModalState(false);
-  const [view, setView] = useModalState('details');
+  const [view, setView] = useModalState(initialView || 'details');
   const [css, setCss] = useModalState('');
+  const selectView = (next, event) => {
+    setView(next);
+    const button = event?.currentTarget;
+    const rail = button?.parentElement;
+    if (button && rail) {
+      const left = button.offsetLeft - (rail.clientWidth - button.offsetWidth) / 2;
+      rail.scrollTo({ left, behavior: 'smooth' });
+    }
+  };
 
   // Event details
   const [evLocation, setEvLocation] = useModalState('SpatialChat (online)');
@@ -261,7 +271,7 @@ function CreateEventModal({ onClose, onToast, inline, eventType }) {
       <div className={inline ? 'fb-inline-wrap' : 'fb-overlay'}>
         <div className="fb-success">
           <div className="fb-success-ico"><Icon.check size={38}/></div>
-          <div className="fb-success-h">{eventName} is live 🎉</div>
+          <div className="fb-success-h">{eventName} is live</div>
           <div className="fb-success-p">Your registration flow is published. Share the link, add it to your calendar, or open the event space to start customizing rooms.</div>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 24, flexWrap: 'wrap' }}>
             <button className="plat-cta ghost" onClick={() => onToast('Registration link copied')}><Icon.share size={14}/> Copy link</button>
@@ -294,30 +304,42 @@ function CreateEventModal({ onClose, onToast, inline, eventType }) {
         <div className="fb-top">
           <div className="fb-top-left">
             <button className="fb-icon-btn" onClick={onClose} title="Close"><Icon.caretRight size={18} style={{ transform: 'rotate(180deg)' }}/></button>
-            <span className="fb-logo-dot"/>
+            <span className="fb-event-mark" aria-hidden="true">
+              <img src="assets/brands/spatialchat-mark.png" alt=""/>
+            </span>
             <input className="fb-name" value={eventName} onChange={e => setEventName(e.target.value)} spellCheck={false}/>
-            <span className="fb-draft">Draft</span>
+            <span className={`fb-draft ${isEdit ? 'published' : ''}`}>{isEdit ? 'Published' : 'Draft'}</span>
           </div>
-          <div className="fb-top-tabs">
-            <button className={`fb-tab ${view === 'details' ? 'active' : ''}`} onClick={() => setView('details')}>Event details</button>
-            <button className={`fb-tab ${view === 'registration' ? 'active' : ''}`} onClick={() => setView('registration')}>Registration</button>
-            <button className={`fb-tab ${view === 'tickets' ? 'active' : ''}`} onClick={() => setView('tickets')}>Tickets</button>
-            <button className={`fb-tab ${view === 'agenda' ? 'active' : ''}`} onClick={() => setView('agenda')}>Agenda</button>
-            <button className={`fb-tab ${view === 'emails' ? 'active' : ''}`} onClick={() => setView('emails')}>Emails</button>
-            <button className={`fb-tab ${view === 'engagement' ? 'active' : ''}`} onClick={() => setView('engagement')}>Engagement</button>
-            <button className={`fb-tab ${view === 'streaming' ? 'active' : ''}`} onClick={() => setView('streaming')}>Streaming</button>
-            <button className={`fb-tab ${view === 'integrations' ? 'active' : ''}`} onClick={() => setView('integrations')}>Integrations</button>
-            <button className={`fb-tab ${view === 'builder' ? 'active' : ''}`} onClick={() => setView('builder')}>Landing page</button>
-            <button className={`fb-tab ${view === 'mobile' ? 'active' : ''}`} onClick={() => setView('mobile')}>Mobile &amp; embed</button>
-            <button className={`fb-tab ${view === 'branding' ? 'active' : ''}`} onClick={() => setView('branding')}>Branding &amp; CSS</button>
+          <div className="fb-top-tabs" onWheel={event => {
+            if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+              event.preventDefault();
+              event.currentTarget.scrollLeft += event.deltaY;
+            }
+          }}>
+            <button className={`fb-tab ${view === 'details' ? 'active' : ''}`} onClick={event => selectView('details', event)}>Event details</button>
+            <button className={`fb-tab ${view === 'registration' ? 'active' : ''}`} onClick={event => selectView('registration', event)}>Registration</button>
+            <button className={`fb-tab ${view === 'tickets' ? 'active' : ''}`} onClick={event => selectView('tickets', event)}>Tickets</button>
+            <button className={`fb-tab ${view === 'agenda' ? 'active' : ''}`} onClick={event => selectView('agenda', event)}>Agenda</button>
+            <button className={`fb-tab ${view === 'emails' ? 'active' : ''}`} onClick={event => selectView('emails', event)}>Emails</button>
+            <button className={`fb-tab ${view === 'engagement' ? 'active' : ''}`} onClick={event => selectView('engagement', event)}>Engagement</button>
+            <button className={`fb-tab ${view === 'streaming' ? 'active' : ''}`} onClick={event => selectView('streaming', event)}>Streaming</button>
+            <button className={`fb-tab ${view === 'integrations' ? 'active' : ''}`} onClick={event => selectView('integrations', event)}>Integrations</button>
+            <button className={`fb-tab ${view === 'builder' ? 'active' : ''}`} onClick={event => selectView('builder', event)}>Landing page</button>
+            <button className={`fb-tab ${view === 'mobile' ? 'active' : ''}`} onClick={event => selectView('mobile', event)}>Mobile &amp; embed</button>
+            <button className={`fb-tab ${view === 'branding' ? 'active' : ''}`} onClick={event => selectView('branding', event)}>Branding &amp; CSS</button>
           </div>
           <div className="fb-top-right">
             <button className="fb-ghost-btn" onClick={() => onToast('Running test flow…')}><Icon.caretRight size={14}/> Test flow</button>
             <button className="fb-publish" onClick={() => {
+              if (isEdit) {
+                onToast('Changes saved');
+                onClose?.();
+                return;
+              }
               setPublished(true);
               if (invitees.length) onToast(`Event published · invites sent to ${invitees.length} attendee${invitees.length === 1 ? '' : 's'}`);
               else onToast('Event published');
-            }}><Icon.send size={14}/> Publish</button>
+            }}><Icon.send size={14}/> {isEdit ? 'Save changes' : 'Publish'}</button>
           </div>
 
         </div>
@@ -333,7 +355,7 @@ function CreateEventModal({ onClose, onToast, inline, eventType }) {
             <FbConn onAdd={() => onToast('Add step between nodes')}/>
 
             {/* Registration form */}
-            <FlowNode id="reg" sel={sel} setSel={setSel} icon={Icon.doc} title="Registration form" tint="#5B5BF5" onMore={() => onToast('Form settings')}>
+            <FlowNode id="reg" sel={sel} setSel={setSel} icon={Icon.doc} title="Registration form" tint="#3F3F46" onMore={() => onToast('Form settings')}>
               {regFields.map(f => <FieldRow key={f.id} f={f} onEdit={editRegField} onDel={delRegField}/>)}
               <button className="fb-add-field" onClick={addRegField}><Icon.plus size={13}/> Add question</button>
               <button className="fb-node-cta" onClick={() => onToast('Preview: Register now')}>Register now</button>
@@ -341,7 +363,7 @@ function CreateEventModal({ onClose, onToast, inline, eventType }) {
             <FbConn onAdd={() => onToast('Add step')}/>
 
             {/* Preferences */}
-            <FlowNode id="pref" sel={sel} setSel={setSel} icon={Icon.doc} title="Attendee preferences" tint="#7C3AED" onMore={() => onToast('Form settings')}>
+            <FlowNode id="pref" sel={sel} setSel={setSel} icon={Icon.doc} title="Attendee preferences" tint="#52525B" onMore={() => onToast('Form settings')}>
               {prefFields.map(f => <FieldRow key={f.id} f={f} onEdit={editPref} onDel={delPref}/>)}
               <button className="fb-add-field" onClick={addPref}><Icon.plus size={13}/> Add question</button>
               <button className="fb-node-cta" onClick={() => onToast('Preview: Continue')}>Continue</button>
@@ -349,7 +371,7 @@ function CreateEventModal({ onClose, onToast, inline, eventType }) {
             <FbConn onAdd={() => onToast('Add step')}/>
 
             {/* Ticket selection */}
-            <FlowNode id="tickets" sel={sel} setSel={setSel} icon={Icon.receipt} title="Ticket selection" tint="#0EA5E9" onMore={() => onToast('Ticket settings')}>
+            <FlowNode id="tickets" sel={sel} setSel={setSel} icon={Icon.receipt} title="Ticket selection" tint="#52525B" onMore={() => onToast('Ticket settings')}>
               {tickets.map(t => (
                 <div key={t.id} className="fb-ticket">
                   <div className="fb-ticket-main">
@@ -375,7 +397,7 @@ function CreateEventModal({ onClose, onToast, inline, eventType }) {
             <FbConn onAdd={() => onToast('Add step between nodes')}/>
 
             {/* Confirmation email */}
-            <FlowNode id="email" sel={sel} setSel={setSel} icon={Icon.chat} title="Confirmation email" tint="#EC4899" compact onMore={() => onToast('Edit email template')}>
+            <FlowNode id="email" sel={sel} setSel={setSel} icon={Icon.chat} title="Confirmation email" tint="#52525B" compact onMore={() => onToast('Edit email template')}>
               <div className="fb-email-sub">Subject</div>
               <div className="fb-input">You're in! Here are your event details</div>
               <div className="fb-email-sub">Includes</div>
@@ -389,8 +411,8 @@ function CreateEventModal({ onClose, onToast, inline, eventType }) {
             <FbConn onAdd={() => onToast('Add step between nodes')}/>
 
             {/* Thank you */}
-            <FlowNode id="thanks" sel={sel} setSel={setSel} icon={Icon.star} title="Thank You page" tint="#F59E0B" compact onMore={() => onToast('Edit thank-you page')}>
-              <div className="fb-thanks-h">Your registration was successful! 🎉</div>
+            <FlowNode id="thanks" sel={sel} setSel={setSel} icon={Icon.star} title="Thank You page" tint="#52525B" compact onMore={() => onToast('Edit thank-you page')}>
+              <div className="fb-thanks-h">Your registration was successful</div>
               <div className="fb-thanks-p">We've sent you an email with your ticket details and the event link.</div>
               <div className="fb-thanks-preview">
                 <div className="fb-thanks-row"><span/><span/></div>
@@ -437,7 +459,7 @@ function FlowNode({ id, sel, setSel, icon, title, tint, compact, onMore, childre
   return (
     <div className={`fb-node ${sel === id ? 'sel' : ''} ${compact ? 'compact' : ''}`} onMouseDown={() => setSel(id)}>
       <div className="fb-node-head">
-        <span className="fb-node-ico" style={{ background: `${tint}1A`, color: tint }}><Ic size={15}/></span>
+        <span className="fb-node-ico" style={{ background: 'var(--plat-ico-bg)', color: 'var(--plat-ink)' }}><Ic size={15}/></span>
         <span className="fb-node-title">{title}</span>
         <button className="fb-node-more" onClick={(e) => { e.stopPropagation(); onMore && onMore(); }}><Icon.more size={16}/></button>
       </div>
@@ -588,7 +610,6 @@ function DetailsView({
                 {[
                   { id: 'webinar', label: 'Webinar', desc: 'One-to-many broadcast' },
                   { id: 'virtual', label: 'Virtual event', desc: 'Multi-room with breakouts' },
-                  { id: 'hybrid', label: 'Hybrid', desc: 'In-person + online' },
                 ].map(o => (
                   <button key={o.id} type="button" className={`ev-seg-opt ${type === o.id ? 'on' : ''}`} onClick={() => setType(o.id)}>
                     <span className="ev-seg-name">{o.label}</span>
@@ -792,11 +813,11 @@ function BuilderView({ onToast }) {
 // ---- Branding + Custom CSS generator ----
 const CSS_PRESET = `@import url('https://fonts.googleapis.com/css2?family=Open+Sans&display=swap');
 
-.Form__label { font-family: 'Open Sans', sans-serif; color: #fff; }
-.Form__heading { font-weight: 700; color: #fff; }
-.Form__wrap { background: #3B1366; border-radius: 22px; }
-.Form__input { background: rgba(255,255,255,0.08); color: #fff; border-color: rgba(255,255,255,0.25); }
-.Form__button { background: #E84CC0 !important; color: #fff; border-radius: 999px; }`;
+.Form__label { font-family: 'Open Sans', sans-serif; color: var(--text, #18181B); }
+.Form__heading { font-weight: 700; color: var(--text, #18181B); }
+.Form__wrap { background: var(--plat-surface, #fff); border-radius: 12px; border: 1px solid var(--plat-border, #E4E4E9); }
+.Form__input { background: var(--plat-surface-2, #F6F6F7); color: var(--text, #18181B); border-color: var(--plat-border, #E4E4E9); }
+.Form__button { background: var(--brand-indigo) !important; color: #fff; border-radius: 8px; }`;
 
 function BrandingView({ css, setCss, onToast }) {
   return (
@@ -821,7 +842,7 @@ function BrandingView({ css, setCss, onToast }) {
         <div className="brand-css-head"><Icon.code size={16}/> Custom CSS</div>
         <div className="brand-css-sub">Add custom styles to your registration flow.</div>
         <div className="brand-css-presets">
-          <button className="brand-preset" onClick={() => setCss(CSS_PRESET)}>✨ Generate theme</button>
+          <button className="brand-preset" onClick={() => setCss(CSS_PRESET)}>Generate theme</button>
           <button className="brand-preset ghost" onClick={() => setCss('')}>Clear</button>
         </div>
         <textarea className="brand-css-area" value={css} onChange={e => setCss(e.target.value)} spellCheck={false}
@@ -842,7 +863,7 @@ function SpacePickerModal({ onClose, onPick }) {
       <div className="sp-list">
         {spaces.map(s => (
           <div key={s.id} className="sp-row" onClick={() => onPick(s)}>
-            <span className="sp-mark" style={{ background: s.accent }}>{s.initials}</span>
+            <span className="sp-mark" style={{ background: "var(--plat-ico-bg)", color: "var(--plat-ink)" }}>{s.initials}</span>
             <span className="sp-info">
               <span className="sp-name">
                 {s.name}
@@ -859,7 +880,7 @@ function SpacePickerModal({ onClose, onPick }) {
 }
 
 const CREATE_TYPES = [
-  { id: 'webinar', name: 'Webinar', desc: 'One-to-many broadcast — speakers on stage, audience watching.', icon: Icon.broadcast, tint: '#5B5BF5' },
+  { id: 'webinar', name: 'Webinar', desc: 'One-to-many broadcast — speakers on stage, audience watching.', icon: Icon.broadcast, tint: '#3F3F46' },
   { id: 'virtual', name: 'Virtual Event', desc: 'Multi-room experience with stages, breakouts and networking.', icon: Icon.grid, tint: '#16A34A' },
 ];
 
@@ -880,7 +901,7 @@ function CreateEventIntro({ stage, setStage, type, setType, onCancel, onToast })
           <div className="cei-options">
             {CREATE_TYPES.map(t => (
               <button key={t.id} className={`cei-opt ${type === t.id ? 'sel' : ''}`} onClick={() => setType(t.id)}>
-                <span className="cei-opt-ico" style={{ background: `${t.tint}1A`, color: t.tint }}><t.icon size={24}/></span>
+                <span className="cei-opt-ico" style={{ background: 'var(--plat-ico-bg)', color: 'var(--plat-ink)' }}><t.icon size={24}/></span>
                 <span className="cei-opt-name">{t.name}</span>
                 <span className="cei-opt-desc">{t.desc}</span>
                 {type === t.id && <span className="cei-opt-check"><Icon.check size={14}/></span>}
@@ -898,12 +919,12 @@ function CreateEventIntro({ stage, setStage, type, setType, onCancel, onToast })
           <div className="cei-sub">Start from scratch, or let SpatialChat AI draft it for you.</div>
           <div className="cei-options">
             <button className="cei-opt" onClick={() => setStage('build')}>
-              <span className="cei-opt-ico" style={{ background: 'rgba(43,111,219,0.1)', color: '#2B6FDB' }}><Icon.pencil size={24}/></span>
+              <span className="cei-opt-ico" style={{ background: 'var(--plat-ico-bg)', color: 'var(--plat-ink)' }}><Icon.pencil size={24}/></span>
               <span className="cei-opt-name">Create manually</span>
               <span className="cei-opt-desc">Build your registration flow and landing page step by step.</span>
             </button>
             <button className="cei-opt ai" onClick={() => { onToast('SpatialChat AI is drafting your event…'); setStage('build'); }}>
-              <span className="cei-opt-ico" style={{ background: 'linear-gradient(135deg,#7C3AED,#EC4899)', color: '#fff' }}><Icon.megaphone size={24}/></span>
+              <span className="cei-opt-ico" style={{ background: 'var(--plat-ink)', color: 'var(--plat-surface)' }}><Icon.megaphone size={24}/></span>
               <span className="cei-opt-name">With SpatialChat AI <span className="cei-ai-badge">AI</span></span>
               <span className="cei-opt-desc">Describe your event and we'll generate rooms, registration and emails.</span>
             </button>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SpatialChat — new UI</title>
+<link rel="stylesheet" href="/styles.css"/>
+<link rel="stylesheet" href="/analytics-dashboard.css"/>
+<link rel="stylesheet" href="/platform.css"/>
+<link rel="stylesheet" href="/stage-room.css"/>
+<link rel="stylesheet" href="/integrations.css"/>
+<link rel="stylesheet" href="/spatial-flow.css"/>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="/vendor/react-18.3.1.js"></script>
+<script src="/vendor/react-dom-18.3.1.js"></script>
+<script src="/vendor/babel-7.29.0.js"></script>
+
+<!-- Foundation: tweaks + icons MUST load before any UI that references Icon -->
+<script type="text/babel" src="/tweaks-panel.jsx"></script>
+<script type="text/babel" src="/icons.jsx"></script>
+
+<!-- Auth + device + spatial room flow -->
+<script type="text/babel" src="/login-screen.jsx"></script>
+<script type="text/babel" src="/device-setup.jsx"></script>
+<script type="text/babel" src="/space-modals.jsx"></script>
+<script type="text/babel" src="/spaces-dashboard.jsx"></script>
+<script type="text/babel" src="/side-panel.jsx"></script>
+<script type="text/babel" src="/bottom-bar.jsx"></script>
+<script type="text/babel" src="/spatial-room.jsx"></script>
+
+<!-- Data -->
+<script src="/analytics-data.js"></script>
+<script src="/platform-data.js"></script>
+
+<!-- Platform dashboard -->
+<script type="text/babel" src="/analytics-sections.jsx"></script>
+<script type="text/babel" src="/analytics-pulse.jsx"></script>
+<script type="text/babel" src="/integrations-page.jsx"></script>
+<script type="text/babel" src="/platform-modals.jsx"></script>
+<script type="text/babel" src="/event-extras.jsx"></script>
+<script type="text/babel" src="/platform-pages.jsx"></script>
+<script type="text/babel" src="/platform-shell.jsx"></script>
+
+<!-- Stage -->
+<script type="text/babel" src="/stage-room.jsx"></script>
+<script type="text/babel" src="/stage-tour.jsx"></script>
+
+<!-- App mount last -->
+<script type="text/babel" src="/app.jsx"></script>
+</body>
+</html>

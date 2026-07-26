@@ -67,7 +67,7 @@ window.EVENTS_DATA = {
         desc:'Drove all visible facilitation — chat, mic, and movement across rooms.'},
     ],
     topAttendees: [
-      {name:'Arty Starr',role:'Team Admin',type:'member',min:335.4,rooms:8,actions:12,score:93.1,persona:'Connector',tier:'Champion',
+      {name:'Ethan Carter',role:'Team Admin',type:'member',min:335.4,rooms:8,actions:12,score:93.1,persona:'Connector',tier:'Champion',
         badges:['Steady Presence','Top Explorer','Chat Catalyst','Front Row Presence','Visible Facilitator']},
       {name:'Mario',role:'Admin',type:'member',min:174.9,rooms:8,actions:14,score:84.4,persona:'Connector',tier:'Champion',
         badges:['Top Explorer','Chat Catalyst','Resource Curator','Front Row Presence','Visible Facilitator']},

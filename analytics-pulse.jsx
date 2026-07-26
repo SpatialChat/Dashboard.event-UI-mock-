@@ -6,17 +6,17 @@ function EngagementPulse({ ev }) {
   const topRoom = ev.rooms[0];
 
   const tiles = [
-    { ico: Icon.clock, tint: '#5B5BF5', value: k.avgDwell, unit: 'min', label: 'Average time spent', sub: `${k.stayed30}% stayed past 30 minutes` },
+    { ico: Icon.clock, tint: '#3F3F46', value: k.avgDwell, unit: 'min', label: 'Average time spent', sub: `${k.stayed30}% stayed past 30 minutes` },
     { ico: Icon.grid, tint: '#16A34A', value: k.avgRooms, unit: 'rooms', label: 'Explored per person', sub: `${k.multiRoom}% visited more than one room` },
     { ico: Icon.users, tint: '#F59E0B', value: k.peakConcurrency, unit: '', label: 'Peak people together', sub: `of ${k.uniqueAttendees} total attendees` },
   ];
 
   const highlights = [
-    { ico: Icon.clock, tint: '#5B5BF5', head: 'People stayed a long time',
+    { ico: Icon.clock, tint: '#3F3F46', head: 'People stayed a long time',
       text: `Sessions ran ${k.avgDwell} minutes on average — well past a quick drop-in, with ${k.stayed30}% staying at least half an hour.` },
     { ico: Icon.grid, tint: '#16A34A', head: 'Attendees moved around',
       text: `The average guest explored ${k.avgRooms} rooms, and ${k.multiRoom}% visited more than one — this behaved like a real space, not a single webinar.` },
-    { ico: Icon.star, tint: '#7C3AED', head: `${topRoom.name} was the anchor`,
+    { ico: Icon.star, tint: '#52525B', head: `${topRoom.name} was the anchor`,
       text: `It held ${topRoom.share}% of all room time. Keep your most important moments here.` },
     { ico: Icon.chat, tint: '#EF4444', head: 'Room to lift interaction',
       text: `Only ${k.interactionRate}% used chat, mic or tools. On-stage prompts and room hosts can turn all that dwell into visible participation.` },

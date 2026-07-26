@@ -145,7 +145,7 @@ function TicketsView({ onToast }) {
    ============================================================ */
 function AgendaView({ onToast }) {
   const [tracks, setTracks] = useExState([
-    { id: 1, name: 'Main Stage', color: '#5B5BF5' },
+    { id: 1, name: 'Main Stage', color: '#3F3F46' },
     { id: 2, name: 'Product', color: '#16A34A' },
     { id: 3, name: 'Growth', color: '#F59E0B' },
   ]);
@@ -181,7 +181,7 @@ function AgendaView({ onToast }) {
         </div>
 
         <ExSection title="Tracks"
-          action={<button className="plat-cta ghost" onClick={() => setTracks(t => [...t, { id: eid(), name: 'New track', color: '#7C3AED' }])}><Icon.plus size={14}/> Add track</button>}>
+          action={<button className="plat-cta ghost" onClick={() => setTracks(t => [...t, { id: eid(), name: 'New track', color: '#52525B' }])}><Icon.plus size={14}/> Add track</button>}>
           <div className="ex-track-row">
             {tracks.map(t => (
               <div key={t.id} className="ex-track-chip" style={{ borderColor: `${t.color}55`, background: `${t.color}14`, color: t.color }}>
@@ -306,7 +306,7 @@ function EmailsView({ onToast }) {
                 </div>
                 <div className="ex-seq-card">
                   <div className="ex-seq-head">
-                    <ExChip tint={s.kind.includes('No-show') ? '#EC4899' : s.kind.includes('Attended') ? '#16A34A' : s.kind === 'Live now' ? '#EF4444' : '#5B5BF5'}>{s.kind}</ExChip>
+                    <ExChip tint={s.kind.includes('No-show') ? '#EC4899' : s.kind.includes('Attended') ? '#16A34A' : s.kind === 'Live now' ? '#EF4444' : '#3F3F46'}>{s.kind}</ExChip>
                     <ExToggle on={s.on} onChange={v => upd(s.id, 'on', v)} label=""/>
                   </div>
                   <input className="ex-input" value={s.subject} onChange={e => upd(s.id, 'subject', e.target.value)}/>
@@ -335,7 +335,7 @@ function EmailsView({ onToast }) {
 }
 
 /* ============================================================
-   4) ENGAGEMENT — polls, Q&A, breakouts, captions, gamification
+   4) ENGAGEMENT — polls, Q&A, breakouts and captions
    ============================================================ */
 function EngagementView({ onToast }) {
   const [polls, setPolls] = useExState([
@@ -346,14 +346,13 @@ function EngagementView({ onToast }) {
   const [raiseHand, setRaise] = useExState(true);
   const [breakouts, setBreakouts] = useExState({ on: true, size: 4, mode: 'Random' });
   const [captions, setCaptions] = useExState({ on: true, translate: true, langs: ['English','Spanish','German','Hindi','Japanese'] });
-  const [game, setGame] = useExState({ on: true, points: { join: 10, poll: 5, qa: 15, booth: 20 } });
 
   return (
     <div className="ex-wrap">
       <div className="ex-inner">
         <div className="ex-head">
           <div className="ex-h">In-event engagement</div>
-          <div className="ex-sub">Polls, Q&amp;A, breakouts, live captions and gamification — switch on what you need.</div>
+          <div className="ex-sub">Polls, Q&amp;A, breakouts and live captions — switch on what you need.</div>
         </div>
 
         <div className="ex-filter-card">
@@ -407,26 +406,12 @@ function EngagementView({ onToast }) {
           <ExToggle on={captions.translate} onChange={v => setCaptions({ ...captions, translate: v })} label="Real-time translation" help="Attendees choose their preferred language from the player."/>
           {captions.translate && (
             <div className="ex-lang-row">
-              {captions.langs.map(l => <ExChip key={l} tint="#5B5BF5">{l}</ExChip>)}
+              {captions.langs.map(l => <ExChip key={l} tint="#3F3F46">{l}</ExChip>)}
               <button className="ex-poll-add" onClick={() => onToast('Pick more languages')}><Icon.plus size={12}/></button>
             </div>
           )}
         </ExSection>
 
-        <ExSection title="Gamification & leaderboard">
-          <ExToggle on={game.on} onChange={v => setGame({ ...game, on: v })} label="Award points & show leaderboard" help="Attendees earn points for actions; top names show on a live leaderboard."/>
-          {game.on && (
-            <div className="ex-points-grid">
-              {Object.entries(game.points).map(([k, v]) => (
-                <ExCard key={k} className="ex-points-card">
-                  <div className="ex-points-key">{k.toUpperCase()}</div>
-                  <input type="number" className="ex-input" value={v} onChange={e => setGame({ ...game, points: { ...game.points, [k]: +e.target.value } })}/>
-                  <div className="ex-points-l">points</div>
-                </ExCard>
-              ))}
-            </div>
-          )}
-        </ExSection>
       </div>
     </div>
   );
@@ -551,7 +536,7 @@ function IntegrationsTabView({ onToast }) {
           {hooks.map(h => (
             <div key={h.id} className="ex-hook">
               <input className="ex-input ex-mono" value={h.url} onChange={e => setHooks(hs => hs.map(x => x.id===h.id?{...x, url:e.target.value}:x))}/>
-              <div className="ex-hook-events">{h.events.map(e => <ExChip key={e} tint="#5B5BF5">{e}</ExChip>)}</div>
+              <div className="ex-hook-events">{h.events.map(e => <ExChip key={e} tint="#3F3F46">{e}</ExChip>)}</div>
               <ExToggle on={h.on} onChange={v => setHooks(hs => hs.map(x => x.id===h.id?{...x, on:v}:x))} label=""/>
               <button className="ex-row-del" onClick={() => setHooks(hs => hs.filter(x => x.id!==h.id))}><Icon.close size={13}/></button>
             </div>
@@ -735,8 +720,8 @@ function ReplayHubWidget({ ev }) {
 function AttributionWidget({ ev }) {
   const total = ev.kpis.uniqueAttendees;
   const sources = [
-    { src: 'Direct', pct: 32, tint: '#5B5BF5' },
-    { src: 'Email · launch', pct: 24, tint: '#7C3AED' },
+    { src: 'Direct', pct: 32, tint: '#3F3F46' },
+    { src: 'Email · launch', pct: 24, tint: '#52525B' },
     { src: 'LinkedIn organic', pct: 18, tint: '#0EA5E9' },
     { src: 'Partner co-promo', pct: 12, tint: '#16A34A' },
     { src: 'Paid · Google', pct: 9, tint: '#F59E0B' },

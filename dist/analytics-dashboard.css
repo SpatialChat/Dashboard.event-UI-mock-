@@ -1,0 +1,324 @@
+/* ============================================================
+   Event Intelligence — premium clean analytics
+   Aligned with platform brand (#5B5BF5 + Geist)
+   ============================================================ */
+
+.plat .eid-hero,
+.plat-body .eid-hero {
+  border-radius: 14px;
+  padding: 24px 26px;
+  margin-bottom: 20px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  background: #18181B;
+  box-shadow: none;
+}
+.plat .eid-hero::before,
+.plat-body .eid-hero::before { display: none; }
+.plat .eid-hero.green,
+.plat-body .eid-hero.green {
+  background: #14532D;
+  box-shadow: none;
+}
+.eid-hero-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.14);
+  backdrop-filter: blur(6px);
+  font-size: 10px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.eid-hero-title { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; max-width: 640px; }
+.eid-hero-meta { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 14px; }
+.eid-hero-meta-item { display: flex; flex-direction: column; gap: 2px; }
+.eid-hero-meta-label { font-size: 10px; opacity: 0.7; font-weight: 500; letter-spacing: 0.02em; }
+.eid-hero-meta-val { font-size: 13px; font-weight: 600; }
+.eid-hero-summary {
+  margin-top: 16px; padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  font-size: 13px; line-height: 1.55; opacity: 0.88; max-width: 760px;
+}
+
+/* ---- At a Glance ---- */
+.glance-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.glance-tile {
+  background: var(--bg-elevated); border: 1px solid var(--plat-border, #E4E4E9);
+  border-radius: 12px; padding: 18px 20px;
+}
+[data-theme="dark"] .glance-tile { border-color: var(--border); }
+.glance-ico {
+  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  margin-bottom: 14px; background: var(--plat-ico-bg, #F3F3F5) !important; color: var(--plat-ico, #3F3F46) !important;
+}
+.glance-val { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; color: var(--text); font-variant-numeric: tabular-nums; }
+.glance-unit { font-size: 14px; font-weight: 600; color: var(--plat-muted, #6B6B72); }
+.glance-label { font-size: 13px; font-weight: 600; color: var(--text); margin-top: 4px; }
+.glance-sub { font-size: 12px; color: var(--plat-muted, #6B6B72); margin-top: 2px; }
+
+.glance-hi-list { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.glance-hi { display: flex; gap: 12px; align-items: flex-start; }
+.glance-hi-ico {
+  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  flex-shrink: 0; background: rgba(15, 15, 20, 0.04) !important; color: var(--plat-muted, #6B6B72) !important;
+}
+.glance-hi-head { font-size: 13px; font-weight: 600; color: var(--text); }
+.glance-hi-text { font-size: 12px; color: var(--plat-muted, #6B6B72); line-height: 1.5; margin-top: 2px; }
+
+@media (max-width: 900px) {
+  .glance-tiles, .glance-hi-list { grid-template-columns: 1fr; }
+}
+
+/* ---- KPI strip ---- */
+.eid-kpis {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+  margin-bottom: 18px;
+}
+.eid-kpi {
+  background: var(--bg-elevated);
+  border: 1px solid var(--plat-border, #E4E4E9);
+  border-radius: 12px;
+  padding: 16px 18px;
+  transition: border-color 140ms;
+}
+.eid-kpi:hover { border-color: var(--plat-hover-border, #C8C8CE); }
+[data-theme="dark"] .eid-kpi { border-color: var(--border); }
+.eid-kpi-top { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.eid-kpi-ico {
+  width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+  flex-shrink: 0; background: var(--plat-ico-bg, #F3F3F5) !important; color: var(--plat-ico, #3F3F46) !important;
+}
+.eid-kpi-label { font-size: 11px; color: var(--plat-muted, #6B6B72); font-weight: 500; line-height: 1.2; }
+.eid-kpi-value { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; color: var(--text); font-variant-numeric: tabular-nums; }
+.eid-kpi-value .unit { font-size: 14px; font-weight: 600; color: var(--plat-muted, #6B6B72); margin-left: 2px; }
+.eid-kpi-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; }
+
+/* ---- Section ---- */
+.eid-section { margin-bottom: 20px; }
+.eid-section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.eid-section-title { font-size: 14px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+.eid-section-sub { font-size: 12px; color: var(--plat-muted, #6B6B72); margin-top: 2px; }
+.eid-section-tag { font-size: 11px; font-weight: 500; color: var(--text-tertiary); }
+
+.eid-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.eid-grid-12 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; }
+
+.eid-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--plat-border, #E4E4E9);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+[data-theme="dark"] .eid-card { border-color: var(--border); }
+.eid-card-title { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+.eid-card-sub { font-size: 12px; color: var(--plat-muted, #6B6B72); margin-top: 2px; margin-bottom: 14px; }
+
+/* ---- Charts ---- */
+.eid-bars { display: flex; align-items: flex-end; gap: 8px; height: 170px; padding-top: 8px; }
+.eid-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
+.eid-bar {
+  width: 100%; max-width: 40px;
+  background: #52525B;
+  border-radius: 5px 5px 2px 2px;
+  position: relative;
+  transition: height 600ms var(--ease-out);
+  min-height: 3px;
+}
+.eid-bar-count { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 600; color: var(--text); }
+.eid-bar-label { font-size: 10px; color: var(--text-tertiary); white-space: nowrap; }
+
+.area-svg { width: 100%; height: 190px; display: block; }
+.area-axis { font-size: 9.5px; fill: var(--text-tertiary); }
+
+/* ---- Rooms table ---- */
+.eid-room-row { display: grid; grid-template-columns: 1.8fr 1fr 1.4fr 64px; gap: 12px; align-items: center; padding: 12px 0; }
+.eid-room-row + .eid-room-row { border-top: 1px solid var(--plat-border, #E4E4E9); }
+[data-theme="dark"] .eid-room-row + .eid-room-row { border-top-color: var(--border); }
+.eid-room-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.eid-room-tags { display: flex; gap: 6px; margin-top: 3px; }
+.eid-rtag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(15, 15, 20, 0.05); color: var(--plat-muted, #6B6B72); }
+.eid-rtag.gateway { background: var(--plat-ico-bg, #F3F3F5); color: var(--plat-ink, #18181B); }
+.eid-rtag.anchor { background: rgba(22,163,74,0.10); color: #16A34A; }
+[data-theme="dark"] .eid-rtag.anchor { color: #4ADE80; }
+.eid-room-share-track { height: 5px; background: rgba(15, 15, 20, 0.06); border-radius: 999px; overflow: hidden; }
+.eid-room-share-fill { height: 100%; border-radius: 999px; background: #52525B; }
+.eid-room-stat { font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; font-weight: 600; }
+.eid-room-stat .sub { font-size: 11px; color: var(--text-tertiary); font-weight: 500; }
+
+/* ---- Donut / segmentation ---- */
+.eid-donut-wrap { display: flex; align-items: center; gap: 22px; }
+.eid-donut { width: 168px; height: 168px; flex-shrink: 0; }
+.eid-donut-center { font-size: 22px; font-weight: 600; fill: var(--text); }
+.eid-donut-center-sub { font-size: 10px; fill: var(--text-tertiary); }
+.eid-legend { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.eid-persona-row { display: flex; gap: 10px; align-items: flex-start; }
+.eid-persona-bar { width: 3px; align-self: stretch; border-radius: 999px; flex-shrink: 0; }
+.eid-persona-info { flex: 1; }
+.eid-persona-top { display: flex; align-items: center; gap: 8px; }
+.eid-persona-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.eid-persona-count { font-size: 12px; font-weight: 600; color: var(--text); margin-left: auto; font-variant-numeric: tabular-nums; }
+.eid-persona-meta { font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
+.eid-persona-desc { font-size: 12px; color: var(--plat-muted, #6B6B72); margin-top: 3px; line-height: 1.45; }
+
+/* ---- Top attendees ---- */
+.eid-att-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.eid-att {
+  display: flex; gap: 12px; align-items: center;
+  background: var(--bg-elevated); border: 1px solid var(--plat-border, #E4E4E9);
+  border-radius: 12px; padding: 14px 16px;
+  transition: border-color 140ms;
+}
+.eid-att:hover { border-color: var(--plat-hover-border, #C8C8CE); }
+[data-theme="dark"] .eid-att { border-color: var(--border); }
+.eid-att-score {
+  width: 46px; height: 46px; border-radius: 11px; flex-shrink: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--plat-ico-bg, #F3F3F5); color: var(--plat-ink, #18181B);
+}
+.eid-att-score-num { font-size: 15px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.eid-att-score-cap { font-size: 8px; font-weight: 600; letter-spacing: 0.05em; opacity: 0.8; text-transform: uppercase; margin-top: 2px; }
+.eid-att-main { flex: 1; min-width: 0; }
+.eid-att-name { font-size: 13px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.eid-att-persona { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(15, 15, 20, 0.05); color: var(--plat-muted, #6B6B72); }
+.eid-att-role { font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
+.eid-att-stats { display: flex; gap: 12px; margin-top: 6px; }
+.eid-att-stat { font-size: 11px; color: var(--plat-muted, #6B6B72); display: flex; align-items: center; gap: 4px; }
+.eid-att-stat b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.eid-att-badges { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+.eid-badge-chip {
+  font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: rgba(15, 15, 20, 0.03); border: 1px solid var(--plat-border, #E4E4E9); color: var(--plat-muted, #6B6B72);
+}
+
+/* ---- Journey paths ---- */
+.eid-path-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; }
+.eid-path-row + .eid-path-row { border-top: 1px solid var(--plat-border, #E4E4E9); }
+[data-theme="dark"] .eid-path-row + .eid-path-row { border-top-color: var(--border); }
+.eid-path-count {
+  width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px;
+  background: var(--plat-ico-bg, #F3F3F5); color: var(--plat-ink, #18181B);
+  display: grid; place-items: center; font-size: 13px; font-weight: 600;
+}
+.eid-path-chips { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.eid-path-chip { font-size: 11px; padding: 4px 9px; border-radius: 8px; background: rgba(15, 15, 20, 0.04); color: var(--text); white-space: nowrap; font-weight: 500; }
+.eid-path-arrow { color: var(--text-tertiary); display: grid; place-items: center; }
+
+/* ---- Action mix ---- */
+.eid-action-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+.eid-action-row + .eid-action-row { border-top: 1px solid var(--plat-border, #E4E4E9); }
+[data-theme="dark"] .eid-action-row + .eid-action-row { border-top-color: var(--border); }
+.eid-action-ico { width: 28px; height: 28px; border-radius: 8px; background: rgba(15, 15, 20, 0.04); color: var(--plat-muted, #6B6B72); display: grid; place-items: center; flex-shrink: 0; }
+.eid-action-name { font-size: 13px; font-weight: 500; color: var(--text); min-width: 130px; }
+.eid-action-track { flex: 1; height: 5px; background: rgba(15, 15, 20, 0.06); border-radius: 999px; overflow: hidden; }
+.eid-action-fill { height: 100%; border-radius: 999px; background: #52525B; }
+.eid-action-count { font-size: 13px; font-weight: 600; color: var(--text); min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; }
+.eid-action-users { font-size: 11px; color: var(--text-tertiary); min-width: 56px; text-align: right; }
+
+/* ---- Badges ---- */
+.eid-badge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.eid-badge-card { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 12px; background: rgba(15, 15, 20, 0.02); border: 1px solid var(--plat-border, #E4E4E9); }
+[data-theme="dark"] .eid-badge-card { background: var(--surface); border-color: var(--border); }
+.eid-badge-mark {
+  width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+  background: var(--plat-ico-bg, #F3F3F5); color: var(--plat-ink, #18181B);
+  display: grid; place-items: center; font-size: 10px; font-weight: 600; letter-spacing: 0.02em;
+}
+.eid-badge-info { flex: 1; }
+.eid-badge-name { font-size: 12px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.eid-badge-num { font-size: 11px; font-weight: 600; color: var(--plat-ink, #18181B); }
+.eid-badge-desc { font-size: 11px; color: var(--plat-muted, #6B6B72); margin-top: 2px; line-height: 1.4; }
+
+/* ---- Recommendations ---- */
+.eid-rec-list { display: flex; flex-direction: column; gap: 8px; }
+.eid-rec {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: var(--bg-elevated); border: 1px solid var(--plat-border, #E4E4E9);
+  border-radius: 12px; padding: 14px 16px;
+}
+[data-theme="dark"] .eid-rec { border-color: var(--border); }
+.eid-rec-num {
+  width: 24px; height: 24px; flex-shrink: 0; border-radius: 8px;
+  background: var(--plat-ico-bg, #F3F3F5); color: var(--plat-ink, #18181B);
+  display: grid; place-items: center; font-size: 12px; font-weight: 600;
+}
+.eid-rec-text { font-size: 13px; line-height: 1.55; color: var(--text); }
+
+/* ---- Events list (landing) ---- */
+.eid-events-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.eid-event-tile {
+  background: var(--bg-elevated); border: 1px solid var(--plat-border, #E4E4E9);
+  border-radius: 14px; overflow: hidden; cursor: pointer;
+  transition: box-shadow 160ms, border-color 160ms, transform 160ms;
+}
+[data-theme="dark"] .eid-event-tile { border-color: var(--border); }
+.eid-event-tile:hover { transform: translateY(-1px); box-shadow: 0 8px 24px -8px rgba(15, 15, 20, 0.12); border-color: #C8C8CE; }
+.eid-event-banner { height: 88px; position: relative; display: flex; align-items: flex-end; padding: 14px 16px; overflow: hidden; }
+.eid-event-banner::after { display: none; }
+.eid-event-banner.indigo { background: #27272A; }
+.eid-event-banner.green { background: #14532D; }
+.eid-event-banner-status {
+  position: absolute; top: 12px; right: 14px; z-index: 1;
+  font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+  background: rgba(255,255,255,0.18); backdrop-filter: blur(6px); color: #fff; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.eid-event-banner-name { position: relative; z-index: 1; font-size: 15px; font-weight: 600; color: #fff; letter-spacing: -0.02em; line-height: 1.2; }
+.eid-event-tile-body { padding: 16px 18px 18px; }
+.eid-event-tile-meta { display: flex; gap: 8px; font-size: 12px; color: var(--plat-muted, #6B6B72); margin-bottom: 14px; }
+.eid-event-tile-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.eid-event-tile-kpi-val { font-size: 16px; font-weight: 600; color: var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.eid-event-tile-kpi-label { font-size: 10px; color: var(--plat-muted, #6B6B72); margin-top: 2px; font-weight: 500; }
+
+.eid-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 9px;
+  font-size: 13px; font-weight: 500;
+  border: 1px solid var(--plat-border, #E4E4E9); background: var(--bg-elevated); color: var(--text);
+  transition: background 120ms, border-color 120ms;
+}
+.eid-btn:hover { background: rgba(15, 15, 20, 0.03); }
+.eid-btn.primary { background: var(--brand-indigo, #5B5BF5); color: #fff; border-color: transparent; box-shadow: none; }
+.eid-btn.primary:hover { background: #4646E8; }
+
+@media (max-width: 1200px) {
+  .eid-kpis { grid-template-columns: repeat(3, 1fr); }
+  .eid-att-grid, .eid-events-grid, .eid-badge-grid { grid-template-columns: 1fr; }
+  .eid-grid-2, .eid-grid-12 { grid-template-columns: 1fr; }
+}
+
+
+/* Dark mode — analytics */
+[data-theme="dark"] .glance-tile,
+[data-theme="dark"] .eid-kpi,
+[data-theme="dark"] .eid-section,
+[data-theme="dark"] .eid-card,
+[data-theme="dark"] .an-widget,
+[data-theme="dark"] .pulse-card {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+  box-shadow: none;
+}
+[data-theme="dark"] .glance-ico,
+[data-theme="dark"] .eid-kpi-ico {
+  background: var(--plat-ico-bg, #27272A) !important;
+  color: var(--plat-ico, #D4D4D8) !important;
+}
+
+/* Shared product typography */
+.analytics-dashboard,.eid-dashboard{font-family:var(--font-sans)}
+.eid-hero-kicker,.eid-hero-meta-label,.eid-bar-count,.eid-bar-label,.eid-rtag,.eid-att-persona,.eid-att-role,.eid-att-stat,.eid-path-chip,.eid-action-users,.eid-badge-num,.eid-badge-desc,.eid-event-tile-kpi-label{font-size:12px;line-height:16px}
+.eid-hero-title{font-size:28px;line-height:36px;font-weight:700}
+.eid-hero-meta-val,.eid-card-title,.eid-room-name,.eid-persona-name,.eid-att-name,.eid-action-name,.eid-action-count,.eid-rec-text{font-size:14px;line-height:20px}
+.eid-section-title{font-size:20px;line-height:28px;font-weight:700}
+.eid-section-sub,.eid-card-sub,.eid-persona-desc,.eid-event-tile-meta{font-size:13px;line-height:18px}
+.eid-kpi-label,.eid-kpi-sub{font-size:12px;line-height:16px}
+.eid-kpi-value,.glance-val{font-size:28px;line-height:36px;font-weight:700}
+.glance-label,.glance-hi-head{font-size:14px;line-height:20px}.glance-sub,.glance-hi-text{font-size:13px;line-height:18px}
+
+/* Stripe-like analytics hierarchy */
+.eid-hero-title{font-size:20px;line-height:28px;font-weight:700}
+.eid-section-title{font-size:14px;line-height:20px;font-weight:600}
+.eid-section-sub,.eid-card-sub,.eid-persona-desc,.eid-event-tile-meta{font-size:12px;line-height:16px}
+.eid-card-title,.eid-room-name,.eid-persona-name,.eid-att-name,.eid-action-name,.eid-action-count,.eid-rec-text{font-size:14px;line-height:20px;font-weight:600}
+.eid-kpi-value,.glance-val{font-size:20px;line-height:28px;font-weight:600}
+.eid-kpi-label,.eid-kpi-sub,.glance-sub,.glance-hi-text{font-size:12px;line-height:16px}
+.glance-label,.glance-hi-head{font-size:14px;line-height:20px;font-weight:600}
