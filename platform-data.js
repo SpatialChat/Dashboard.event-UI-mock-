@@ -7,6 +7,7 @@ window.PLATFORM = {
   // Spaces the user can jump into (mirrors app.spatial.chat "Last visited")
   spaces: [
     { id: 'thinkies', name: 'Thinkies World Congress', team: 'Twilight City', visited: 'Visited 6 days ago', initials: 'TW', accent: '#3F3F46', live: 3, stage: true },
+    { id: 'welcome-nest', name: 'Welcome Nest', team: 'Proximity breakout', visited: 'Walk & huddle nearby', initials: 'WN', accent: '#0F766E', live: 4, roomMode: 'proximity' },
     { id: 'myspace', name: 'My Space', team: 'In My Team', visited: 'Visited 13 days ago', initials: 'MS', accent: '#52525B', live: 0 },
     { id: 'cecils', name: "Cecil's Virtual Lounge", team: 'Pomona College', visited: 'Visited 1 month ago', initials: 'CV', accent: '#16A34A', live: 0 },
     { id: 'demo', name: 'Live Demo', team: 'Demo', visited: 'Visited 2 months ago', initials: 'LD', accent: '#0EA5E9', live: 1 },

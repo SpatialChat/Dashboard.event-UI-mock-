@@ -868,6 +868,7 @@ function SpacePickerModal({ onClose, onPick }) {
               <span className="sp-name">
                 {s.name}
                 {s.live > 0 && <span className="sp-live"><span className="sp-live-dot"/> {s.live} live</span>}
+                {s.roomMode === 'proximity' && <span className="sp-prox-tag">Proximity</span>}
               </span>
               <span className="sp-sub">{s.team} · {s.visited}</span>
             </span>

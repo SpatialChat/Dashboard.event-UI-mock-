@@ -120,10 +120,6 @@ function SpatialRoom({
     }
   }
 
-  const hearingCount = you
-    ? avatars.filter(a => !a.isYou && dist(you, a) < (isProximity ? 20 : 16)).length
-    : 0;
-
   return (
     <div className={`stage-room room-shell ${sideOpen ? 'panel-open' : 'panel-closed'} ${isProximity ? 'is-proximity-room' : ''}`} data-screen-label="Breakout room">
       <div className="stage-nav">
@@ -166,13 +162,6 @@ function SpatialRoom({
             ref={canvasRef}
             onClick={handleCanvasClick}
           >
-            {isProximity && (
-              <div className="room-prox-banner">
-                <Icon.megaphone size={14}/>
-                Proximity audio — move closer to hear others · {hearingCount} in range
-              </div>
-            )}
-
             {isSpatialFloor ? (
               <div className={`room-floor-layer ${isProximity ? 'proximity-floor' : 'spatial-floor'}`}>
                 {isProximity && you && (
@@ -194,7 +183,7 @@ function SpatialRoom({
                   );
                 })}
                 {isProximity && (
-                  <div className="room-prox-hint">Click anywhere to walk · huddle with nearby people</div>
+                  <div className="room-prox-hint">Click to walk · huddle with nearby people</div>
                 )}
               </div>
             ) : (

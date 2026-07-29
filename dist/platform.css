@@ -2495,6 +2495,12 @@
 }
 [data-theme="dark"] .sp-live { color: #4ADE80; background: rgba(74,222,128,0.14); }
 .sp-live-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+.sp-prox-tag {
+  display: inline-flex; align-items: center;
+  font-size: 11px; font-weight: 700; color: #0F766E;
+  background: rgba(15,118,110,0.12); padding: 2px 8px; border-radius: 999px;
+}
+[data-theme="dark"] .sp-prox-tag { color: #5EEAD4; background: rgba(94,234,212,0.14); }
 .sp-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; }
 .sp-enter {
   display: inline-flex; align-items: center; gap: 6px;
