@@ -955,16 +955,27 @@ function DestinationModal({ onClose, showToast }) {
   );
 }
 
+const ROOM_FACES = [
+  { name: 'Aisha Rahman', photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&h=400&q=90&crop=faces' },
+  { name: 'Noah Kim', photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&h=400&q=90&crop=faces' },
+  { name: 'Sofia Alvarez', photo: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&h=400&q=90&crop=faces' },
+  { name: 'Jordan Blake', photo: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&h=400&q=90&crop=faces' },
+];
+
+function roomFaces() {
+  return ROOM_FACES.slice(0, 4);
+}
+
 function RoomsModal({ onClose, showToast, onRequestJoin }) {
   const rooms = [
-    { name: 'Main Stage', type: 'Stage', here: 482, live: true },
-    { name: 'Keynote Room', type: 'Stage', here: 0 },
-    { name: 'Emerald Idea Garden', type: 'Spatial', here: 34 },
-    { name: 'Sapphire Idea Garden', type: 'Spatial', here: 21 },
-    { name: 'Workshop Table A', type: 'Breakout', here: 12 },
-    { name: 'Workshop Table B', type: 'Breakout', here: 8 },
-    { name: 'Networking Lounge', type: 'Networking', here: 27 },
-    { name: 'Welcome Nest', type: 'Lobby', here: 5 },
+    { name: 'Main Stage', type: 'Stage', here: 482, live: true, stage: true },
+    { name: 'Keynote Room', type: 'Stage', here: 0, stage: true },
+    { name: 'Emerald Idea Garden', type: 'Spatial', here: 4, mode: 'spatial', people: roomFaces() },
+    { name: 'Sapphire Idea Garden', type: 'Spatial', here: 4, mode: 'spatial', people: roomFaces() },
+    { name: 'Workshop Table A', type: 'Breakout', here: 4, mode: 'meeting', people: roomFaces() },
+    { name: 'Workshop Table B', type: 'Breakout', here: 4, mode: 'meeting', people: roomFaces() },
+    { name: 'Networking Lounge', type: 'Networking', here: 4, mode: 'spatial', people: roomFaces() },
+    { name: 'Welcome Nest', type: 'Proximity breakout', here: 4, mode: 'proximity', people: roomFaces() },
   ];
   return (
     <div className="plat-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -979,14 +990,33 @@ function RoomsModal({ onClose, showToast, onRequestJoin }) {
         <div className="plat-modal-body">
           <div className="sr-rooms">
             {rooms.map(r => (
-              <button key={r.name} className="sr-room" onClick={() => {
-                if (onRequestJoin) { onRequestJoin({ name: r.name, id: r.name.toLowerCase().replace(/\s/g, '-') }); }
-                else showToast(`Joining ${r.name}…`);
+              <button key={r.name} className={`sr-room ${r.mode === 'proximity' ? 'is-proximity' : ''}`} onClick={() => {
+                if (onRequestJoin) {
+                  onRequestJoin({
+                    name: r.name,
+                    id: r.name.toLowerCase().replace(/\s/g, '-'),
+                    stage: !!r.stage,
+                    roomMode: r.mode || (r.stage ? 'stage' : 'spatial'),
+                    people: r.people || [],
+                  });
+                } else showToast(`Joining ${r.name}…`);
                 onClose();
               }}>
-                <span className="sr-room-ico"><Icon.grid size={16}/></span>
+                {r.stage ? (
+                  <span className="sr-room-ico"><Icon.broadcast size={16}/></span>
+                ) : (
+                  <span className="sr-room-faces" aria-hidden="true">
+                    {(r.people || []).slice(0, 4).map((p, i) => (
+                      <img key={`${r.name}-${p.name}-${i}`} src={p.photo} alt="" style={{ zIndex: 4 - i }}/>
+                    ))}
+                  </span>
+                )}
                 <span className="sr-room-info">
-                  <span className="sr-room-name">{r.name}{r.live && <span className="sr-room-live">● Live</span>}</span>
+                  <span className="sr-room-name">
+                    {r.name}
+                    {r.live && <span className="sr-room-live">● Live</span>}
+                    {r.mode === 'proximity' && <span className="sr-room-prox">Proximity audio</span>}
+                  </span>
                   <span className="sr-room-type">{r.type} room</span>
                 </span>
                 <span className="sr-room-here"><Icon.user size={12}/> {r.here}</span>

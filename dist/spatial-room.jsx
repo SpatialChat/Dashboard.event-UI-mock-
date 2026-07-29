@@ -1,346 +1,410 @@
-/* global React, Icon, SidePanel, PanelOpenButton, SpaceSettingsModal, RoomPermissionsModal, InviteModal, MeetModal */
+/* global React, Icon */
+// Spatial / breakout rooms — stage-matching chrome (side panel + bottom bar)
+// Side panel: Chat (group + direct + @mentions) + People only — no Polls / Q&A / captions
+// Exactly 4 high-quality portraits (never stage-speaker assets)
+
 const { useState, useEffect, useRef, useCallback } = React;
 
-const ROOM_TYPES = [
-  { id: 'stage', name: 'Stage', icon: '🎤', type: 'stage', cap: 12, count: 1 },
-  { id: 'spatial', name: 'Spatial', icon: '🔀', type: 'spatial', cap: 50, count: 3 },
-  { id: 'workplace', name: 'Workplace', icon: '🖥', type: 'workplace', cap: 25, count: 0 },
-  { id: 'meeting', name: 'Meeting', icon: '⊞', type: 'meeting', cap: 25, count: 0 },
+/** High-res portraits with face-safe crops — not stage speakers */
+const ROOM_PORTRAITS = [
+  { name: 'Aisha Rahman', photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1200&h=1200&q=90&crop=faces', role: 'Attendee', focus: 'center 22%' },
+  { name: 'Noah Kim', photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1200&h=1200&q=90&crop=faces', role: 'Host', focus: 'center 18%' },
+  { name: 'Sofia Alvarez', photo: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=1200&h=1200&q=90&crop=faces', role: 'Moderator', focus: 'center 20%' },
+  { name: 'Jordan Blake', photo: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=1200&h=1200&q=90&crop=faces', role: 'Attendee', focus: 'center 16%' },
 ];
 
-const MOCK_AVATARS = [
-  { id: 'you', name: 'Ethan', x: 50, y: 55, photo: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120&q=80', isYou: true, isOwner: true, speaking: false },
-  { id: 'p1', name: 'Priya', x: 35, y: 40, photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&q=80', speaking: true },
-  { id: 'p2', name: 'Marco', x: 62, y: 48, photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&q=80' },
-  { id: 'p3', name: 'Sarah', x: 45, y: 65, photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=120&q=80' },
+const PROXIMITY_LAYOUT = [
+  { x: 42, y: 46 },
+  { x: 58, y: 44 },
+  { x: 40, y: 62 },
+  { x: 60, y: 60 },
 ];
 
-const HATS = ['🎉', '👑', '🎓', '🤠', '👨‍🍳', '⛑️'];
-const ADD_CONTENT = [
-  { id: 'upload', label: 'Upload file', icon: 'upload' },
-  { id: 'text', label: 'Text and Link (Beta)', icon: 'text' },
-  { id: 'note', label: 'Note', icon: 'doc' },
-  { id: 'video', label: 'Video', icon: 'video' },
-  { id: 'embed', label: 'Embed iFrame', icon: 'code' },
-  { id: 'miro', label: 'Miro whiteboard', icon: 'whiteboard' },
-  { id: 'gdocs', label: 'Google Documents', icon: 'globe' },
-  { id: 'private', label: 'Private area (Beta)', icon: 'door' },
+const ROOM_CHAT_SEED = [
+  { who: 'Aisha Rahman', time: '3:18pm', photo: ROOM_PORTRAITS[0].photo, text: 'Anyone else heading to the Emerald garden after this?' },
+  { who: 'Noah Kim', time: '3:19pm', photo: ROOM_PORTRAITS[1].photo, text: 'Yes — grab me if you want to pair on the workshop exercise.' },
+  { who: 'Sofia Alvarez', time: '3:19pm', photo: ROOM_PORTRAITS[2].photo, emoji: '👋' },
+  { who: 'Jordan Blake', time: '3:20pm', photo: ROOM_PORTRAITS[3].photo, text: 'Welcome Nest has proximity audio if you want a quieter huddle.' },
 ];
 
-const DEMO_ELEMENTS = [
-  { id: 'note1', type: 'note', label: 'Welcome note', x: 25, y: 30, w: 120, h: 80 },
-  { id: 'miro1', type: 'miro', label: 'Miro board', x: 70, y: 25, w: 140, h: 90 },
-  { id: 'vid1', type: 'video', label: 'Product demo', x: 55, y: 70, w: 160, h: 90 },
+const ROOM_DM = [
+  {
+    name: 'Aisha Rahman', photo: ROOM_PORTRAITS[0].photo, last: 'See you in the lounge?', unread: 1,
+    thread: [
+      { who: 'Aisha Rahman', time: '3:10pm', photo: ROOM_PORTRAITS[0].photo, text: 'See you in the lounge?' },
+      { who: 'You', time: '3:11pm', photo: ROOM_PORTRAITS[1].photo, text: 'On my way!' },
+    ],
+  },
+  {
+    name: 'Sofia Alvarez', photo: ROOM_PORTRAITS[2].photo, last: 'Can you join Table A?', unread: 1,
+    thread: [
+      { who: 'Sofia Alvarez', time: '3:05pm', photo: ROOM_PORTRAITS[2].photo, text: 'Can you join Table A for 10 mins?' },
+    ],
+  },
 ];
 
 function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 
+function fourPeople(people) {
+  const src = (people && people.length ? people : ROOM_PORTRAITS).slice(0, 4);
+  while (src.length < 4) src.push(ROOM_PORTRAITS[src.length % ROOM_PORTRAITS.length]);
+  return src.slice(0, 4);
+}
+
+function buildAvatars(people, mode) {
+  const list = fourPeople(people);
+  return list.map((p, i) => ({
+    id: i === 0 ? 'you' : `p${i}`,
+    name: i === 0 ? 'You' : p.name,
+    displayName: i === 0 ? 'You' : p.name,
+    photo: p.photo,
+    focus: p.focus || 'center 20%',
+    role: i === 0 ? 'You' : (p.role || 'Attendee'),
+    isYou: i === 0,
+    x: PROXIMITY_LAYOUT[i].x,
+    y: PROXIMITY_LAYOUT[i].y,
+    speaking: i === 1,
+  }));
+}
+
 function SpatialRoom({
-  space, roomType = 'spatial', isDemo, theme, onToggleTheme, onLeave, onEnterStage,
-  camOn: camOnProp, micOn: micOnProp, onToast, hatsEnabled = false,
+  space, theme, onToggleTheme, onLeave, onEnterStage,
+  camOn: camOnProp, micOn: micOnProp, onToast,
 }) {
-  const [activeRoom, setActiveRoom] = useState(roomType === 'stage' ? 'stage' : 'spatial');
-  const [roomsExpanded, setRoomsExpanded] = useState({ [activeRoom]: true });
-  const [sidePanelOpen, setSidePanelOpen] = useState(true);
-  const [sidePanelTab, setSidePanelTab] = useState('rooms');
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [modal, setModal] = useState(null);
+  const roomMode = space?.roomMode || (space?.isDemo ? 'spatial' : 'meeting');
+  const isProximity = roomMode === 'proximity';
+  const isSpatialFloor = roomMode === 'proximity' || roomMode === 'spatial';
+
+  const [sideOpen, setSideOpen] = useState(true);
+  const [tab, setTab] = useState('Chat');
   const [camOn, setCamOn] = useState(camOnProp ?? true);
   const [micOn, setMicOn] = useState(micOnProp ?? true);
-  const [gridOn, setGridOn] = useState(false);
-  const [megaphoneOn, setMegaphoneOn] = useState(false);
-  const [broadcastOn, setBroadcastOn] = useState(false);
-  const [zoom, setZoom] = useState(73);
-  const [zoomPop, setZoomPop] = useState(false);
-  const [addPop, setAddPop] = useState(false);
-  const [timerOpen, setTimerOpen] = useState(false);
-  const [timerMode, setTimerMode] = useState('countdown');
-  const [timerVisible, setTimerVisible] = useState(false);
-  const [timerRunning, setTimerRunning] = useState(false);
-  const [timerVal, setTimerVal] = useState(300);
-  const [timerInput, setTimerInput] = useState('5:00');
-  const [avatars, setAvatars] = useState(isDemo ? MOCK_AVATARS : MOCK_AVATARS.slice(0, 1));
-  const [elements, setElements] = useState(isDemo ? DEMO_ELEMENTS : []);
-  const [privateAreas, setPrivateAreas] = useState([]);
-  const [selectedEl, setSelectedEl] = useState(null);
-  const [yourHat, setYourHat] = useState(null);
-  const [hatPicker, setHatPicker] = useState(false);
-  const [sessionMins, setSessionMins] = useState(120);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [raiseHand, setRaiseHand] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [avatars, setAvatars] = useState(() => buildAvatars(space?.people, roomMode));
   const canvasRef = useRef(null);
   const moveRef = useRef(null);
-
-  const currentRoom = ROOM_TYPES.find(r => r.id === activeRoom) || ROOM_TYPES[1];
-  const isSpatial = currentRoom.type === 'spatial' && !gridOn;
-  const isStageRoom = currentRoom.type === 'stage';
+  const toastTimer = useRef(null);
 
   useEffect(() => {
-    if (!timerRunning) return;
-    const id = setInterval(() => {
-      setTimerVal(v => timerMode === 'countdown' ? Math.max(0, v - 1) : v + 1);
-    }, 1000);
-    return () => clearInterval(id);
-  }, [timerRunning, timerMode]);
+    setAvatars(buildAvatars(space?.people, roomMode));
+  }, [space?.id, space?.name, roomMode]);
 
-  useEffect(() => {
-    const id = setInterval(() => {
-      setSessionMins(m => {
-        if (m <= 5.17 && m > 5) onToast?.('Your session ends in 5 minutes.');
-        return Math.max(0, m - 1/60);
-      });
-    }, 60000);
-    return () => clearInterval(id);
-  }, []);
+  const showToast = (msg) => {
+    setToast(msg);
+    onToast?.(msg);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 1800);
+  };
 
   const handleCanvasClick = useCallback((e) => {
-    if (!isSpatial || gridOn) return;
+    if (!isSpatialFloor) return;
+    if (e.target.closest('.stage-brand-frame')) return;
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
     setAvatars(av => av.map(a => a.isYou ? { ...a, x, y, moving: true } : a));
     clearTimeout(moveRef.current);
-    moveRef.current = setTimeout(() => setAvatars(av => av.map(a => ({ ...a, moving: false }))), 600);
-  }, [isSpatial, gridOn]);
-
-  const toggleMegaphone = () => {
-    setMegaphoneOn(m => {
-      if (!m) onToast?.('You are using the Megaphone — everyone can hear you');
-      return !m;
-    });
-  };
-
-  const toggleBroadcast = () => {
-    setBroadcastOn(b => !b);
-  };
-
-  const addPrivateArea = () => {
-    setPrivateAreas(areas => [...areas, { id: Date.now(), x: 40, y: 40, w: 18, h: 14 }]);
-    setAddPop(false);
-    onToast?.('Private area placed');
-  };
-
-  const addElement = (type) => {
-    setElements(els => [...els, { id: Date.now(), type, label: type, x: 30 + Math.random() * 40, y: 30 + Math.random() * 30, w: 100, h: 70 }]);
-    setAddPop(false);
-  };
-
-  const bringToFront = (id) => {
-    setElements(els => { const i = els.findIndex(e => e.id === id); if (i < 0) return els; const copy = [...els]; const [el] = copy.splice(i, 1); copy.push(el); return copy; });
-    onToast?.('Brought to front');
-  };
+    moveRef.current = setTimeout(() => setAvatars(av => av.map(a => ({ ...a, moving: false }))), 500);
+  }, [isSpatialFloor]);
 
   const proximityPairs = [];
-  if (isSpatial) {
+  const you = avatars.find(a => a.isYou);
+  if (isSpatialFloor) {
+    const range = isProximity ? 20 : 16;
     for (let i = 0; i < avatars.length; i++) {
       for (let j = i + 1; j < avatars.length; j++) {
-        if (dist(avatars[i], avatars[j]) < 18) proximityPairs.push([avatars[i].id, avatars[j].id]);
+        if (dist(avatars[i], avatars[j]) < range) proximityPairs.push([avatars[i].id, avatars[j].id]);
       }
     }
   }
 
-  const formatTimer = (s) => `${String(Math.floor(s / 60)).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`;
-  const sessionClass = sessionMins <= 5 ? 'critical' : sessionMins <= 10 ? 'warn' : '';
+  const hearingCount = you
+    ? avatars.filter(a => !a.isYou && dist(you, a) < (isProximity ? 20 : 16)).length
+    : 0;
 
   return (
-    <div className={`spatial-room ${sidePanelOpen ? '' : 'panel-closed'} ${menuOpen ? 'menu-open' : ''}`} data-screen-label="Space Room">
-      {isDemo && <div className="sr-demo-banner">This is a live demo space — explore freely</div>}
-      {broadcastOn && <div className="sr-broadcast-banner">You are broadcasting to all rooms</div>}
-      {gridOn && isSpatial && <div className="sr-grid-banner">Grid View — spatial audio paused</div>}
-
-      <div className="sr-topbar">
-        <div className="sr-top-left">
-          <button className="menu-btn" onClick={() => setMenuOpen(o => !o)}><Icon.menu size={16}/> MENU</button>
-          <img src="assets/spatialchat-logo.png" alt="" className="sr-logo-sm"/>
-          <span className="sr-plan-pill">Free</span>
-          <span className="sr-space-name">{space?.name || 'My Space'} <Icon.user size={10}/> {avatars.length}</span>
+    <div className={`stage-room room-shell ${sideOpen ? 'panel-open' : 'panel-closed'} ${isProximity ? 'is-proximity-room' : ''}`} data-screen-label="Breakout room">
+      <div className="stage-nav">
+        <div className="stage-nav-logo">
+          <img className="mark" src="assets/spatialchat-logo.png" alt=""/>
+          <img className="word" src="assets/spatialchat-wordmark.png" alt="SpatialChat"/>
         </div>
-        <div className="sr-top-right">
-          <button className="top-action" onClick={() => setModal('invite')}><Icon.invite size={16}/> INVITE</button>
-          <button className="top-action primary" onClick={() => setModal('meet')}><Icon.meet size={16}/> MEET</button>
-          <button className="icon-btn" title="Devices"><Icon.cam size={16}/></button>
-          <button className="icon-btn sr-avatar-btn" onClick={() => setHatPicker(h => !h)}>A</button>
-          <button className="icon-btn" onClick={() => setSearchOpen(s => !s)} title="Search"><Icon.search size={16}/></button>
-          <button className="icon-btn" onClick={() => { setSidePanelTab('rooms'); setSidePanelOpen(true); }} title="Hide Rooms"><Icon.user size={16}/></button>
-          <button className="icon-btn" onClick={() => { setSidePanelTab('chat'); setSidePanelOpen(true); }} title="Show Chat"><Icon.chat size={16}/></button>
-          <button className="icon-btn" onClick={() => { setSidePanelTab('calendar'); setSidePanelOpen(true); }} title="Show Calendar"><Icon.calendar size={16}/></button>
-          <button className="icon-btn" onClick={onToggleTheme}>{theme === 'light' ? <Icon.moon size={16}/> : <Icon.sun size={16}/>}</button>
+        <div className="stage-nav-tabs">
+          <button type="button" className="stage-nav-tab" onClick={() => onEnterStage?.()}>Stage</button>
+          <button type="button" className="stage-nav-tab active">{space?.name || 'Room'}</button>
+          <button type="button" className="stage-nav-tab" onClick={() => onEnterStage?.()}>Rooms</button>
+        </div>
+        <div className="stage-nav-spacer"/>
+        <div className="stage-nav-actions">
+          <button
+            type="button"
+            className={`stage-chat-toggle ${sideOpen && tab === 'Chat' ? 'active' : ''}`}
+            onClick={() => {
+              if (sideOpen && tab === 'Chat') setSideOpen(false);
+              else { setTab('Chat'); setSideOpen(true); }
+            }}
+            title={sideOpen && tab === 'Chat' ? 'Close chat' : 'Open chat'}
+            aria-label={sideOpen && tab === 'Chat' ? 'Close chat panel' : 'Open chat panel'}
+            aria-pressed={sideOpen && tab === 'Chat'}
+          >
+            <Icon.chat size={18}/>
+            <span className="stage-chat-unread" aria-label="3 unread messages">3</span>
+          </button>
+          <span className="stage-attendee-pill"><Icon.user size={13}/> {avatars.length} here</span>
+          <button className="icon-btn" onClick={onToggleTheme} title="Toggle theme">
+            {theme === 'light' ? <Icon.moon size={18}/> : <Icon.sun size={18}/>}
+          </button>
         </div>
       </div>
 
-      {menuOpen && (
-        <div className="menu-drawer">
-          <div className="menu-drawer-header"><span>Space</span><button onClick={() => setMenuOpen(false)}><Icon.close size={16}/></button></div>
-          <button className="menu-drawer-item" onClick={() => { setModal('settings'); setMenuOpen(false); }}><Icon.settings size={16}/> Space Settings</button>
-          <button className="menu-drawer-item" onClick={() => { setModal('permissions'); setMenuOpen(false); }}><Icon.shield size={16}/> Room Permissions</button>
-          <button className="menu-drawer-item" onClick={() => { setMenuOpen(false); onEnterStage?.(); }} style={{ color: 'var(--brand-indigo)', fontWeight: 600 }}><Icon.broadcast size={16}/> Enter Stage Room</button>
-          <button className="menu-drawer-item" onClick={() => { setMenuOpen(false); onLeave?.(); }}><Icon.receipt size={16}/> Plan Details</button>
-          <button className="menu-drawer-item danger" onClick={() => { setMenuOpen(false); onLeave?.(); }}><Icon.power size={16}/> Leave Space</button>
-        </div>
-      )}
+      <div className="stage-body">
+        <div className="stage-stage-area">
+          <div
+            className={`room-avatar-area ${isProximity ? 'proximity' : roomMode}`}
+            ref={canvasRef}
+            onClick={handleCanvasClick}
+          >
+            {isProximity && (
+              <div className="room-prox-banner">
+                <Icon.megaphone size={14}/>
+                Proximity audio — move closer to hear others · {hearingCount} in range
+              </div>
+            )}
 
-      <div className="sr-left-strip">
-        {[
-          { icon: 'T', tip: 'Stage Title and Description', action: () => onToast?.('Title overlay') },
-          { icon: '▦', tip: 'Change Background', action: () => onToast?.('Background picker') },
-          { icon: '▶', tip: 'Add Video to Background', action: () => onToast?.('Video background') },
-          { icon: '☰', tip: 'Room audio/visual settings', action: () => onToast?.('Room settings') },
-          { icon: '👥', tip: 'Queue', action: () => onToast?.('Speaker queue') },
-          { icon: <Icon.clock size={16}/>, tip: 'Space Timer', action: () => setTimerOpen(true) },
-        ].map((item, i) => (
-          <button key={i} className="sr-rail-btn" title={item.tip} onClick={item.action}>{item.icon}</button>
-        ))}
-      </div>
-
-      <div className="sr-canvas-wrap" ref={canvasRef} onClick={handleCanvasClick}
-        style={{ transform: `scale(${zoom / 100})`, transformOrigin: 'center center' }}>
-        <div className={`sr-canvas ${currentRoom.type}`}>
-          {isSpatial && !gridOn && (
-            <>
-              {elements.map(el => (
-                <div key={el.id} className={`sr-element ${selectedEl === el.id ? 'selected' : ''}`}
-                  style={{ left: `${el.x}%`, top: `${el.y}%`, width: el.w, height: el.h }}
-                  onClick={e => { e.stopPropagation(); setSelectedEl(el.id); }}
-                  onContextMenu={e => { e.preventDefault(); bringToFront(el.id); }}>
-                  <span className="sr-el-label">{el.label}</span>
-                  {selectedEl === el.id && <button className="sr-bring-front" onClick={() => bringToFront(el.id)}>Bring to Front</button>}
-                </div>
-              ))}
-              {privateAreas.map(pa => (
-                <div key={pa.id} className="sr-private-area" style={{ left: `${pa.x}%`, top: `${pa.y}%`, width: `${pa.w}%`, height: `${pa.h}%` }}>
-                  <span>🔒 Private Area</span>
-                </div>
-              ))}
-              {avatars.map(av => {
-                const near = proximityPairs.some(([a,b]) => a === av.id || b === av.id);
-                return (
-                  <div key={av.id} className={`sr-avatar ${av.moving ? 'moving' : ''} ${av.speaking ? 'speaking' : ''} ${near ? 'proximity' : ''}`}
-                    style={{ left: `${av.x}%`, top: `${av.y}%` }} title={near ? 'Users within this radius can hear each other.' : ''}>
-                    {av.isYou && yourHat && hatsEnabled && <span className="sr-hat">{yourHat}</span>}
-                    <img src={av.photo} alt={av.name}/>
-                    {av.isOwner && <span className="sr-owner-badge">★</span>}
-                    <span className="sr-av-name">{av.name}{av.isYou ? ' (you)' : ''}</span>
+            {isSpatialFloor ? (
+              <div className={`room-floor-layer ${isProximity ? 'proximity-floor' : 'spatial-floor'}`}>
+                {isProximity && you && (
+                  <div className="room-audio-ring" style={{ left: `${you.x}%`, top: `${you.y}%` }} title="People inside this ring can hear you"/>
+                )}
+                {avatars.map(av => {
+                  const near = proximityPairs.some(([a, b]) => a === av.id || b === av.id);
+                  const inRange = you && !av.isYou && dist(you, av) < (isProximity ? 20 : 16);
+                  return (
+                    <div
+                      key={av.id}
+                      className={`room-person ${av.moving ? 'moving' : ''} ${av.speaking ? 'speaking' : ''} ${near || inRange ? 'proximity' : ''} ${av.isYou ? 'is-you' : ''}`}
+                      style={{ left: `${av.x}%`, top: `${av.y}%` }}
+                      title={inRange ? 'Within hearing range' : av.displayName}
+                    >
+                      <img src={av.photo} alt={av.displayName} style={{ objectPosition: av.focus }}/>
+                      <span className="room-person-name">{av.isYou ? 'You' : av.name.split(' ')[0]}</span>
+                    </div>
+                  );
+                })}
+                {isProximity && (
+                  <div className="room-prox-hint">Click anywhere to walk · huddle with nearby people</div>
+                )}
+              </div>
+            ) : (
+              <div className="room-face-grid">
+                {avatars.map(av => (
+                  <div key={av.id} className={`room-face-tile ${av.speaking ? 'speaking' : ''} ${av.isYou ? 'you' : ''}`}>
+                    <img className="room-face-img" src={av.photo} alt={av.displayName} style={{ objectPosition: av.focus }}/>
+                    <span className="room-face-name">
+                      <span className={`mic-ico ${av.isYou && !micOn ? 'muted' : ''}`}>
+                        {(av.isYou ? micOn : true) ? <Icon.mic size={12}/> : <Icon.micOff size={12}/>}
+                      </span>
+                      {av.isYou ? 'You' : av.name}
+                    </span>
                   </div>
-                );
-              })}
-            </>
-          )}
-          {gridOn && (
-            <div className="grid-view sr-grid-view">
-              {avatars.map(av => (
-                <div key={av.id} className={`grid-tile ${av.isYou ? 'you' : ''}`}>
-                  <div className="grid-tile-bg" style={{ backgroundImage: `url('${av.photo}')` }}/>
-                  <div className="grid-tile-name">{av.name}</div>
-                </div>
-              ))}
-            </div>
-          )}
-          {isStageRoom && !gridOn && (
-            <div className="sr-stage-placeholder">
-              <p>Stage room — presentation view</p>
-              <button className="sr-become-speaker" onClick={() => onToast?.('Request to speak')}>Become a speaker</button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {timerVisible && timerRunning && (
-        <div className="sr-timer-badge">{formatTimer(timerVal)}</div>
-      )}
-
-      <SidePanel
-        open={sidePanelOpen}
-        activeTab={sidePanelTab || 'rooms'}
-        onTabChange={tab => { setSidePanelTab(tab); setSidePanelOpen(true); }}
-        onClose={() => setSidePanelOpen(false)}
-      />
-
-      {isStageRoom ? (
-        <div className="sr-bottom-bar stage-mode">
-          <button className="sr-speaker-btn" onClick={() => onToast?.('Request to speak')}>Become a speaker</button>
-          <button className="sr-bb-btn" onClick={() => onToast?.('Recording')}><Icon.recording size={16}/> Record</button>
-          <button className="sr-bb-btn" onClick={() => { setSidePanelTab('chat'); setSidePanelOpen(true); }}><Icon.chat size={16}/> Chat</button>
-          <div className="sr-reactions">👍 👏 🔥 🎉 😂 😍 <button>•••</button></div>
-          <button className="sr-bb-btn danger" onClick={onLeave}><Icon.power size={16}/> Leave</button>
-          <button className="sr-bb-btn" onClick={() => setGridOn(g => !g)}><Icon.grid size={16}/></button>
-        </div>
-      ) : (
-        <div className="sr-bottom-bar spatial-mode">
-          <div className="sr-add-wrap">
-            <button className="sr-bb-btn" onClick={() => setAddPop(p => !p)}><Icon.plus size={18}/></button>
-            {addPop && (
-              <div className="sr-add-pop">
-                {ADD_CONTENT.map(item => (
-                  <button key={item.id} onClick={() => item.id === 'private' ? addPrivateArea() : addElement(item.id)}>
-                    {(() => { const Ic = Icon[item.icon] || Icon.plus; return <Ic size={14}/>; })()} {item.label}
-                  </button>
                 ))}
               </div>
             )}
           </div>
-          <button className="sr-bb-btn" onClick={() => onToast?.('Draw')}><Icon.pencil size={16}/></button>
-          <button className="sr-bb-btn" onClick={() => onToast?.('Sharing screen…')}><Icon.share size={16}/></button>
-          <button className="sr-bb-btn" onClick={() => { setSidePanelTab('chat'); setSidePanelOpen(true); }}><Icon.chat size={16}/></button>
-          <button className={`sr-bb-btn ${broadcastOn ? 'broadcast-on' : ''}`} onClick={toggleBroadcast}><Icon.broadcast size={16}/></button>
-          <button className="sr-bb-btn" onClick={() => setTimerOpen(true)}><Icon.clock size={16}/></button>
-          <button className={`sr-bb-btn ${!camOn ? 'off' : ''}`} onClick={() => setCamOn(c => !c)}>{camOn ? <Icon.cam size={16}/> : <Icon.camOff size={16}/>}</button>
-          <button className={`sr-bb-btn ${!micOn ? 'off' : ''}`} onClick={() => setMicOn(m => !m)}>{micOn ? <Icon.mic size={16}/> : <Icon.micOff size={16}/>}</button>
-          <button className={`sr-bb-btn ${megaphoneOn ? 'mega-on' : ''}`} onClick={toggleMegaphone}><Icon.megaphone size={16}/></button>
-          <button className="sr-bb-btn" onClick={() => setGridOn(g => !g)}><Icon.grid size={16}/></button>
-          <button className="sr-bb-btn danger" onClick={onLeave}><Icon.power size={16}/></button>
-          <button className="sr-zoom-btn" onClick={() => setZoomPop(z => !z)}>{zoom}%</button>
-          {zoomPop && (
-            <div className="sr-zoom-pop">
-              <button onClick={() => setZoom(z => Math.min(200, z + 10))}>+</button>
-              <input type="range" min={50} max={200} value={zoom} onChange={e => setZoom(+e.target.value)}/>
-              <button onClick={() => setZoom(z => Math.max(50, z - 10))}>−</button>
-            </div>
-          )}
         </div>
-      )}
 
-      <div className={`sr-session-timer ${sessionClass}`} title="Free plan sessions are limited to 2 hours. Upgrade for unlimited.">
-        {Math.floor(sessionMins / 60)}h {String(Math.floor(sessionMins % 60)).padStart(2,'0')}m ⓘ
+        {sideOpen && (
+          <div className="stage-side">
+            <div className="stage-side-tabs">
+              {['Chat', 'People'].map(t => (
+                <button key={t} type="button" className={`stage-side-tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
+                  {t}
+                  {t === 'Chat' && <span className="tab-badge">3</span>}
+                  {t === 'People' && <span className="tab-badge">{avatars.length}</span>}
+                </button>
+              ))}
+              <button type="button" className="stage-side-close" onClick={() => setSideOpen(false)} title="Close panel" aria-label="Close side panel">
+                <Icon.caretRight size={16}/>
+              </button>
+            </div>
+            <div className="stage-side-body">
+              {tab === 'Chat' && <RoomChat showToast={showToast} people={avatars.filter(a => !a.isYou)}/>}
+              {tab === 'People' && <RoomPeople people={avatars} showToast={showToast}/>}
+            </div>
+          </div>
+        )}
       </div>
 
-      {timerOpen && (
-        <div className="sr-timer-panel">
-          <div className="sr-timer-head">Space Timer <button onClick={() => setTimerOpen(false)}><Icon.close size={14}/></button></div>
-          <div className="sr-timer-tabs">
-            <button className={timerMode === 'countdown' ? 'active' : ''} onClick={() => setTimerMode('countdown')}>Countdown</button>
-            <button className={timerMode === 'stopwatch' ? 'active' : ''} onClick={() => setTimerMode('stopwatch')}>Stopwatch</button>
-          </div>
-          {timerMode === 'countdown' && <input className="sr-timer-input" value={timerInput} onChange={e => setTimerInput(e.target.value)}/>}
-          <div className="sr-timer-display">{formatTimer(timerVal)}</div>
-          <div className="sr-timer-btns">
-            <button onClick={() => { setTimerRunning(true); setTimerVisible(true); }}>Start</button>
-            <button onClick={() => setTimerRunning(false)}>Pause</button>
-            <button onClick={() => { setTimerVal(timerMode === 'countdown' ? 300 : 0); setTimerRunning(false); }}>Reset</button>
-          </div>
-          <Toggle label="Visible to all" value={timerVisible} onChange={() => setTimerVisible(v => !v)}/>
+      <div className="stage-controls">
+        <span className="stage-timer">{isProximity ? 'Proximity' : 'Breakout'}</span>
+        <div className="stage-controls-cluster">
+          <button type="button" className={`stage-cbtn ${micOn ? 'on' : ''}`} onClick={() => { setMicOn(m => !m); showToast(micOn ? 'Mic muted' : 'Mic on'); }}>
+            <span className="stage-cbtn-ico">{micOn ? <Icon.mic size={18}/> : <Icon.micOff size={18}/>}</span>
+            <span className="stage-cbtn-label">Mic</span>
+          </button>
+          <button type="button" className={`stage-cbtn ${camOn ? 'on' : ''}`} onClick={() => { setCamOn(c => !c); showToast(camOn ? 'Camera off' : 'Camera on'); }}>
+            <span className="stage-cbtn-ico">{camOn ? <Icon.cam size={18}/> : <Icon.camOff size={18}/>}</span>
+            <span className="stage-cbtn-label">Camera</span>
+          </button>
+          <button type="button" className="stage-cbtn" onClick={() => showToast('Sharing your screen…')}>
+            <span className="stage-cbtn-ico"><Icon.screenShare size={18}/></span>
+            <span className="stage-cbtn-label">Share</span>
+          </button>
+          <button type="button" className={`stage-cbtn stage-raise ${raiseHand ? 'on' : ''}`} onClick={() => { setRaiseHand(r => !r); showToast(raiseHand ? 'Hand lowered' : 'Hand raised'); }}>
+            <span className="stage-cbtn-ico">✋</span>
+            <span className="stage-cbtn-label">Hand</span>
+          </button>
+          <button type="button" className="stage-cbtn" onClick={() => { setTab('Chat'); setSideOpen(true); }}>
+            <span className="stage-cbtn-ico"><Icon.chat size={18}/></span>
+            <span className="stage-cbtn-label">Chat</span>
+          </button>
+          <button type="button" className="stage-cbtn danger" onClick={onLeave}>
+            <span className="stage-cbtn-ico"><Icon.power size={18}/></span>
+            <span className="stage-cbtn-label">Leave</span>
+          </button>
         </div>
-      )}
+      </div>
 
-      {hatPicker && (
-        <div className="sr-hat-picker">
-          {HATS.map(h => <button key={h} onClick={() => { setYourHat(h); setHatPicker(false); }}>{h}</button>)}
-        </div>
-      )}
-
-      {modal === 'settings' && <SpaceSettingsModal onClose={() => setModal(null)} onToast={onToast}/>}
-      {modal === 'permissions' && <RoomPermissionsModal onClose={() => setModal(null)} onToast={onToast}/>}
-      {modal === 'invite' && <InviteModal onClose={() => setModal(null)} onToast={onToast} spaceName={space?.name}/>}
-      {modal === 'meet' && <MeetModal onClose={() => setModal(null)} onToast={onToast} onStart={() => onToast?.('Opening device setup…')}/>}
+      {toast && <div className="toast">{toast}</div>}
     </div>
   );
 }
 
-function Toggle({ label, value, onChange }) {
+function RoomChat({ showToast, people }) {
+  const [draft, setDraft] = useState('');
+  const [mode, setMode] = useState('group');
+  const [dmTo, setDmTo] = useState(null);
+  const [msgs, setMsgs] = useState(ROOM_CHAT_SEED);
+  const [mentionOpen, setMentionOpen] = useState(false);
+  const [picker, setPicker] = useState(null);
+  const threadRef = useRef(null);
+  useEffect(() => { if (threadRef.current) threadRef.current.scrollTop = threadRef.current.scrollHeight; }, [msgs]);
+
+  const EMOJIS = ['👍', '❤️', '🔥', '🎉', '😮', '😂', '👏', '🙌'];
+  const mentionables = (people || []).map(p => ({ name: p.name, photo: p.photo }));
+  const youPhoto = ROOM_PORTRAITS[1].photo;
+
+  const send = () => {
+    if (!draft.trim()) return;
+    setMsgs(m => [...m, { who: 'You', time: 'now', photo: youPhoto, text: draft.trim() }]);
+    setDraft('');
+    setMentionOpen(false);
+  };
+
+  const insertMention = (name) => {
+    const base = draft.replace(/@[\w]*$/, '').trimEnd();
+    setDraft(`${base ? `${base} ` : ''}@${name.split(' ')[0]} `);
+    setMentionOpen(false);
+  };
+
   return (
-    <label className="sr-timer-vis">
-      <input type="checkbox" checked={value} onChange={onChange}/> {label}
-    </label>
+    <>
+      <div className="stage-chat-seg">
+        <button type="button" className={`stage-chat-seg-btn ${mode === 'group' ? 'active' : ''}`} onClick={() => { setMode('group'); setDmTo(null); }}>Group chat</button>
+        <button type="button" className={`stage-chat-seg-btn ${mode === 'direct' ? 'active' : ''}`} onClick={() => setMode('direct')}>
+          Direct <span className="stage-chat-seg-badge">2</span>
+        </button>
+      </div>
+      {mode === 'direct' && !dmTo ? (
+        <div className="stage-chat-thread">
+          {ROOM_DM.map(p => (
+            <button key={p.name} type="button" className="stage-dm-row" onClick={() => setDmTo(p)}>
+              <span className="stage-msg-av" style={{ backgroundImage: `url('${p.photo}')` }}/>
+              <span className="stage-dm-info">
+                <span className="stage-dm-name">{p.name}</span>
+                <span className="stage-dm-last">{p.last}</span>
+              </span>
+              {p.unread > 0 && <span className="stage-chat-seg-badge">{p.unread}</span>}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="stage-chat-thread" ref={threadRef}>
+          {mode === 'direct' && dmTo && (
+            <button type="button" className="stage-dm-back" onClick={() => setDmTo(null)}>
+              <Icon.caretRight size={13} style={{ transform: 'rotate(180deg)' }}/> {dmTo.name}
+            </button>
+          )}
+          {(mode === 'direct' && dmTo ? dmTo.thread : msgs).map((m, i) => (
+            <div key={i} className="stage-msg">
+              <span className="stage-msg-av" style={{ backgroundImage: `url('${m.photo}')` }}/>
+              <div className="stage-msg-body">
+                <div className="stage-msg-head"><span className="stage-msg-name">{m.who}</span><span className="stage-msg-time">{m.time}</span></div>
+                {m.text && <div className="stage-msg-text">{m.text}</div>}
+                {m.emoji && <div className="stage-msg-emoji">{m.emoji}</div>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="stage-composer">
+        {mentionOpen && (
+          <div className="stage-picker room-mention-picker">
+            {mentionables.slice(0, 4).map(p => (
+              <button key={p.name} type="button" className="room-mention-row" onClick={() => insertMention(p.name)}>
+                <img src={p.photo} alt=""/>
+                <span>{p.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {picker === 'emoji' && (
+          <div className="stage-picker">
+            {EMOJIS.map(e => (
+              <button key={e} type="button" className="stage-picker-emoji" onClick={() => {
+                setMsgs(m => [...m, { who: 'You', time: 'now', photo: youPhoto, emoji: e }]);
+                setPicker(null);
+              }}>{e}</button>
+            ))}
+          </div>
+        )}
+        <div className="stage-composer-box">
+          <input
+            placeholder={mode === 'direct' && dmTo ? `Message ${dmTo.name}…` : 'Contribute to the discussion!'}
+            value={draft}
+            onChange={e => {
+              const v = e.target.value;
+              setDraft(v);
+              setMentionOpen(/@[\w]*$/.test(v));
+            }}
+            onKeyDown={e => { if (e.key === 'Enter') send(); }}
+          />
+          <div className="stage-composer-tools">
+            <button
+              type="button"
+              className={`stage-composer-tool ${mentionOpen ? 'on' : ''}`}
+              title="Mention"
+              onClick={() => setMentionOpen(o => !o)}
+            ><span style={{ fontWeight: 700 }}>@</span></button>
+            <button type="button" className={`stage-composer-tool ${picker === 'emoji' ? 'on' : ''}`} title="Emoji" onClick={() => setPicker(picker === 'emoji' ? null : 'emoji')}><Icon.emoji size={16}/></button>
+          </div>
+          <button type="button" className="stage-composer-send" onClick={send}><Icon.send size={15}/></button>
+        </div>
+      </div>
+    </>
   );
 }
 
-Object.assign(window, { SpatialRoom, ROOM_TYPES });
+function RoomPeople({ people, showToast }) {
+  return (
+    <div className="people-panel">
+      <div className="people-panel-count"><Icon.user size={13}/> {people.length} in this room</div>
+      {people.map(p => (
+        <div key={p.id} className="people-prow">
+          <span className="people-pava" style={{ backgroundImage: `url('${p.photo}')` }}/>
+          <div className="people-pinfo">
+            <div className="people-pname">{p.isYou ? 'You' : p.name}</div>
+            <div className="people-prole">{p.role || (p.isYou ? 'You' : 'Attendee')}</div>
+          </div>
+          {!p.isYou && (
+            <button type="button" className="people-pdm" title="Direct message" onClick={() => showToast(`Direct message to ${p.name}`)}><Icon.send size={14}/></button>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+Object.assign(window, { SpatialRoom, ROOM_PORTRAITS });
