@@ -1,4 +1,4 @@
-/* global React, Icon */
+/* global React, ReactDOM, Icon */
 // Stage Room — live broadcast experience (Goldcast / 6sense / Livestorm style)
 // Speaker tiles, side panel (Chat/Messages/Q&A/Poll/Media/Docs), live captions
 // with language, on-stage Q&A + polls, recording w/ quality + clips + share,
@@ -168,6 +168,50 @@ const POLL = {
   ],
 };
 
+function StageFloatingPop({ anchorRef, className, children, onClose }) {
+  const popElRef = useStageRef(null);
+  const [pos, setPos] = useStageState({ left: 12, bottom: 80 });
+
+  useStageFx(() => {
+    const place = () => {
+      const r = anchorRef.current?.getBoundingClientRect();
+      if (!r) return;
+      const width = Math.min(280, window.innerWidth - 24);
+      const left = Math.min(window.innerWidth - width - 12, Math.max(12, r.left + r.width / 2 - width / 2));
+      setPos({ left, bottom: Math.max(12, window.innerHeight - r.top + 10), width });
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, []);
+
+  useStageFx(() => {
+    const onDown = (e) => {
+      if (popElRef.current?.contains(e.target)) return;
+      if (anchorRef.current?.contains(e.target)) return;
+      onClose?.();
+    };
+    const id = setTimeout(() => document.addEventListener('mousedown', onDown), 0);
+    return () => { clearTimeout(id); document.removeEventListener('mousedown', onDown); };
+  }, [onClose]);
+
+  return ReactDOM.createPortal(
+    <div
+      ref={popElRef}
+      className={`stage-pop stage-pop-fixed ${className || ''}`}
+      style={{ left: pos.left, bottom: pos.bottom, width: pos.width }}
+      role="menu"
+    >
+      {children}
+    </div>,
+    document.body
+  );
+}
+
 function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
   const [tab, setTab] = useStageState('Chat');
   const [micOn, setMicOn] = useStageState(true);
@@ -197,7 +241,6 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
   const [qaVotes, setQaVotes] = useStageState({});
   const [presentedQa, setPresentedQa] = useStageState(null);
   const [toast, setToast] = useStageState(null);
-  const popRef = useStageRef(null);
   const toastT = useStageRef(null);
 
   const showToast = (m) => { setToast(m); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast(null), 1900); };
@@ -213,17 +256,6 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
     const t = setInterval(() => setCapIdx(i => (i + 1) % lines.length), 3800);
     return () => clearInterval(t);
   }, [captionsOn, lang]);
-  // close popover on outside click
-  useStageFx(() => {
-    if (!pop) return;
-    const onDown = (e) => {
-      const root = popRef.current;
-      if (root && !root.contains(e.target)) setPop(null);
-    };
-    // defer so the opening click doesn't immediately close
-    const id = setTimeout(() => document.addEventListener('mousedown', onDown), 0);
-    return () => { clearTimeout(id); document.removeEventListener('mousedown', onDown); };
-  }, [pop]);
 
   const fmt = (s) => {
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
@@ -432,7 +464,7 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
             <span className="stage-cbtn-label">Share</span>
           </button>
 
-          <div className="stage-pop-anchor" ref={pop === 'lang' ? popRef : langBtnRef}>
+          <div className="stage-pop-anchor" ref={langBtnRef}>
             <button
               type="button"
               className={`stage-cbtn ${pop === 'lang' ? 'on' : ''}`}
@@ -442,7 +474,7 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
               <span className="stage-cbtn-label">{(LANGUAGES.find(l => l.id === lang) || LANGUAGES[0]).id.toUpperCase()}</span>
             </button>
             {pop === 'lang' && (
-              <div className="stage-pop stage-pop-lang" role="menu">
+              <StageFloatingPop anchorRef={langBtnRef} className="stage-pop-lang" onClose={() => setPop(null)}>
                 <div className="stage-pop-title">Caption language</div>
                 {LANGUAGES.map(l => (
                   <button
@@ -456,7 +488,7 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
                     <span className="stage-pop-radio"/>
                   </button>
                 ))}
-              </div>
+              </StageFloatingPop>
             )}
           </div>
 
@@ -470,7 +502,7 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
             <span className="stage-cbtn-label">Hand</span>
           </button>
 
-          <div className="stage-pop-anchor" ref={pop === 'rec' ? popRef : recBtnRef}>
+          <div className="stage-pop-anchor" ref={recBtnRef}>
             <button
               type="button"
               className={`stage-cbtn stage-record-btn ${recording ? 'recording' : ''} ${pop === 'rec' ? 'on' : ''}`}
@@ -480,7 +512,7 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
               <span className="stage-cbtn-label">{recording ? fmt(recTime) : 'Record'}</span>
             </button>
             {pop === 'rec' && (
-              <div className="stage-pop stage-pop-rec" role="menu">
+              <StageFloatingPop anchorRef={recBtnRef} className="stage-pop-rec" onClose={() => setPop(null)}>
                 <div className="stage-pop-title">Recording quality</div>
                 {QUALITIES.map(q => (
                   <button key={q.id} type="button" className={`stage-pop-item stage-pop-quality ${quality === q.id ? 'active' : ''}`} onClick={() => { setQuality(q.id); showToast(`Quality: ${q.name}`); }}>
@@ -499,7 +531,7 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
                 <button type="button" className="stage-pop-item" onClick={() => { setTranscribing(t => !t); setPop(null); showToast(transcribing ? 'Transcription stopped' : 'Transcription started'); }}>
                   <span className={transcribing ? 'stage-pop-danger' : ''}>{transcribing ? 'Stop transcription' : 'Start transcription'}</span>
                 </button>
-              </div>
+              </StageFloatingPop>
             )}
           </div>
 

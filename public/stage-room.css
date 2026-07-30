@@ -580,6 +580,14 @@
   z-index: 80;
   animation: stagePopIn 160ms ease-out;
 }
+.stage-pop-fixed {
+  position: fixed;
+  right: auto;
+  top: auto;
+  z-index: 240;
+  max-height: min(360px, calc(100vh - 96px));
+  overflow-y: auto;
+}
 .stage-pop-lang { min-width: 260px; max-height: 320px; overflow-y: auto; }
 .stage-pop-rec { min-width: 280px; }
 @keyframes stagePopIn { from { transform: translateY(6px); opacity: 0; } }

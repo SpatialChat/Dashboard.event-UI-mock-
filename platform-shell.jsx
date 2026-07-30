@@ -10,10 +10,10 @@ const NAV_ITEMS = [
   { id: 'events', label: 'Events', icon: 'calendar' },
   { id: 'analytics', label: 'Analytics', icon: 'chart' },
   { id: 'people', label: 'People', icon: 'users' },
-  { id: 'integrations', label: 'Integrations', icon: 'plug' },
   { id: 'studio', label: 'SpatialChat Studio', icon: 'layers' },
   { id: 'ai', label: 'SpatialChat AI', icon: 'chat' },
   { id: 'revenue', label: 'Revenue', icon: 'wallet' },
+  { id: 'integrations', label: 'Integrations', icon: 'plug' },
   { id: 'billing', label: 'Billing', icon: 'receipt' },
   { id: 'settings', label: 'Settings', icon: 'settings' },
   { id: 'support', label: 'Support', icon: 'help' },
@@ -798,28 +798,18 @@ function HomePage({ onEnterRoom, onNav, onCreateEvent, onEditEvent, onToast, hea
                 <div className="stripe-top-list">{(pomona?.topAttendees || []).slice(0,4).map(person => <div key={person.name}><span><b>{person.name}</b><small>{person.persona} · {person.min} min</small></span><strong>{person.score}</strong></div>)}</div>
                 <div className="stripe-card-foot"><span>Engagement score</span><button onClick={() => onNav('analytics')}>View all</button></div>
               </article>
-
               <article className="stripe-card">
                 <div className="stripe-card-head"><span>Attendance funnel</span><Icon.info size={13}/><button onClick={() => onNav('registration')}><Icon.expand size={13}/></button></div>
                 <div className="stripe-card-value">85.7%</div><div className="stripe-card-sub">registration-to-attendance conversion</div>
-                <div className="stripe-funnel">
-                  <div><span>Registered</span><b>{registeredCount}</b><i><em style={{width:'100%'}}/></i></div>
-                  <div><span>Attended</span><b>{attendeeCount}</b><i><em style={{width:'85.7%'}}/></i></div>
-                  <div><span>Stayed 30+ min</span><b>{stayed30Count}</b><i><em style={{width:`${stayed30Count / registeredCount * 100}%`}}/></i></div>
-                  <div><span>Stayed 60+ min</span><b>{stayed60Count}</b><i><em style={{width:`${stayed60Count / registeredCount * 100}%`}}/></i></div>
-                </div>
+                <div className="stripe-funnel"><div><span>Registered</span><b>{registeredCount}</b><i><em style={{width:'100%'}}/></i></div><div><span>Attended</span><b>{attendeeCount}</b><i><em style={{width:'85.7%'}}/></i></div><div><span>Stayed 30+ min</span><b>{stayed30Count}</b><i><em style={{width:`${stayed30Count / registeredCount * 100}%`}}/></i></div><div><span>Stayed 60+ min</span><b>{stayed60Count}</b><i><em style={{width:`${stayed60Count / registeredCount * 100}%`}}/></i></div></div>
                 <div className="stripe-card-foot"><span>{registeredCount - attendeeCount} registrant no-shows</span><button onClick={() => onNav('registration')}>View registrants</button></div>
               </article>
-
               <article className="stripe-card">
                 <div className="stripe-card-head"><span>Session reach</span><Icon.info size={13}/><button onClick={() => onNav('analytics')}><Icon.expand size={13}/></button></div>
                 <div className="stripe-card-value">{overviewRooms[0]?.attendees || 0}</div><div className="stripe-card-sub">attended the highest-reach room</div>
-                <div className="stripe-session-list">
-                  {(pomona?.rooms || []).slice(0,4).map((room, index) => <div key={room.name}><span><i>{index + 1}</i><b>{room.name}</b><small>{room.avg} min average dwell</small></span><strong>{room.attendees}</strong></div>)}
-                </div>
+                <div className="stripe-session-list">{(pomona?.rooms || []).slice(0,4).map((room, index) => <div key={room.name}><span><i>{index + 1}</i><b>{room.name}</b><small>{room.avg} min average dwell</small></span><strong>{room.attendees}</strong></div>)}</div>
                 <div className="stripe-card-foot"><span>{overviewRooms[0]?.name || 'Top room'}</span><button onClick={() => onNav('analytics')}>View sessions</button></div>
               </article>
-
               <article className="stripe-card">
                 <div className="stripe-card-head"><span>Audience personas</span><Icon.info size={13}/><button onClick={() => onNav('analytics')}><Icon.expand size={13}/></button></div>
                 <div className="stripe-card-value">{((pomona?.personas?.[0]?.count / attendeeCount) * 100).toFixed(1)}%</div><div className="stripe-card-sub">of attendees were active Explorers</div>
