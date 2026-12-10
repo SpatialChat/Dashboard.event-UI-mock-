@@ -33,16 +33,19 @@
   overflow: visible;
   border-bottom: 1px solid var(--sp-line);
 }
-.sside-tabs { display: flex; align-items: stretch; gap: 2px; flex: 1; min-width: 0; }
+.sside-tabs { display: flex; align-items: stretch; gap: 0; flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.sside-tabs::-webkit-scrollbar { display: none; }
+/* Soft fade on the right edge when tabs run under the search / ⋮ icons */
+.sside-tabs.overflowing { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent); }
 .stage-side-tabs.sside-head .stage-side-tab {
   display: inline-flex; align-items: center; gap: 7px;
-  min-height: 46px; padding: 0 12px !important;
+  min-height: 46px; padding: 0 10px !important; flex: none; position: relative;
   font-size: 15px !important; line-height: 20px !important; font-weight: 600;
   color: var(--sp-ink); white-space: nowrap; background: none; border: 0; cursor: pointer;
 }
 .stage-side-tabs.sside-head .stage-side-tab:hover { color: var(--sp-indigo); }
 .stage-side-tabs.sside-head .stage-side-tab.active { color: var(--sp-indigo); }
-.stage-side-tabs.sside-head .stage-side-tab.active::after { left: 4px; right: 4px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--sp-indigo); }
+.stage-side-tabs.sside-head .stage-side-tab.active::after { left: 4px; right: 4px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--sp-indigo); }
 .sside-badge {
   display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px;
   border-radius: 999px; background: #ececef; color: var(--sp-ink);
@@ -176,3 +179,8 @@
 .sqa-reply-form button { position: absolute; right: 4px; top: 4px; display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 7px; background: none; color: var(--sp-faint); cursor: default; }
 .sqa-reply-form button.ready { color: var(--sp-indigo); cursor: pointer; }
 .sqa-reply-form button.ready:hover { background: var(--sp-indigo-soft); }
+
+/* Four tabs (a ⋮ panel is open): drop the Q&A-only search icon and tighten tabs so all of them fit */
+.stage-side-tabs.sside-head.has-extra .sside-search { display: none; }
+.stage-side-tabs.sside-head.has-extra .stage-side-tab { padding: 0 7px !important; font-size: 14px !important; gap: 5px; }
+.stage-side-tabs.sside-head.has-extra .sside-badge { min-width: 18px; height: 18px; padding: 0 5px; font-size: 10.5px; }

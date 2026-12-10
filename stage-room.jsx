@@ -322,6 +322,16 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
   const [sideMenu, setSideMenu] = useStageState(false);
   const [qaSearchSignal, setQaSearchSignal] = useStageState(0);
   const sideMenuRef = useStageRef(null);
+  // Tab strip scrolls when a 4th tab (People / Playlists) is open: keep the active tab visible and fade the cut edge.
+  const sideTabsRef = useStageRef(null);
+  const syncTabFade = () => {
+    const el = sideTabsRef.current;
+    if (el) el.classList.toggle('overflowing', el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+  };
+  useStageFx(() => {
+    sideTabsRef.current?.querySelector('.stage-side-tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    syncTabFade();
+  }, [tab, sideOpen]);
   useStageFx(() => {
     if (!sideMenu) return undefined;
     const onDown = (e) => { if (!sideMenuRef.current?.contains(e.target)) setSideMenu(false); };
@@ -559,8 +569,8 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
 
         {sideOpen && (
           <div className="stage-side">
-            <div className="stage-side-tabs sside-head">
-              <div className="sside-tabs" role="tablist">
+            <div className={`stage-side-tabs sside-head ${SIDE_MORE_TABS.includes(tab) ? 'has-extra' : ''}`}>
+              <div className="sside-tabs" role="tablist" ref={sideTabsRef} onScroll={syncTabFade}>
                 {SIDE_TABS.concat(SIDE_MORE_TABS.includes(tab) ? [tab] : []).map(t => {
                   const badge = t === 'Q&A' ? qaOpenCount : t === 'Polls' ? 1 : t === 'Chat' ? '9+' : null;
                   return (
@@ -572,7 +582,7 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
                   );
                 })}
               </div>
-              <button type="button" className="sside-icon" aria-label="Search questions" title="Search questions"
+              <button type="button" className="sside-icon sside-search" aria-label="Search questions" title="Search questions"
                 onClick={() => { setTab('Q&A'); setQaSearchSignal(n => n + 1); }}><StagePanelIcon.search/></button>
               <div className="sside-menu-wrap" ref={sideMenuRef}>
                 <button type="button" className={`sside-icon ${sideMenu ? 'open' : ''}`} aria-label="More panels" aria-haspopup="menu" aria-expanded={sideMenu}
