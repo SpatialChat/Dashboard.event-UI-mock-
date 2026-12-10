@@ -9,18 +9,18 @@ const ADMIN_STEPS = [
   { sel: '.stage-nav-tabs', title: 'Move around the event', body: 'Switch between the Stage, breakout Rooms, the live Agenda and your Sponsors — all from the top nav.', placement: 'bottom' },
   { sel: '.stage-nav-actions', title: 'See your audience & go live', body: 'Track who is watching and hit Go Live when you’re ready to broadcast to attendees or YouTube.', placement: 'bottom' },
   { sel: '.stage-canvas', title: 'Your stage canvas', body: 'Speakers, captions and on-stage polls all render here. Customise the backdrop and logo at any time.', placement: 'top' },
-  { sel: '.stage-controls', title: 'Run the broadcast', body: 'Mic, camera, captions and stage customisation live in this cluster — your day-of-show essentials.', placement: 'top' },
+  { sel: '.stage-controls', title: 'Run the broadcast', body: 'Playlists, sharing, mic, camera and captions live in this bar — your day-of-show essentials.', placement: 'top' },
   { sel: '.stage-record', title: 'Record in HD or 4K', body: 'Pick your quality and start recording. Saved straight to the event when the session ends.', placement: 'top' },
-  { sel: '.stage-cbtn.on, .stage-cbtn[title*="transcrib"]', title: 'Live transcription', body: 'Turn on captions + transcription. Transcripts are saved to the event tab so attendees can revisit later.', placement: 'top' },
+  { sel: '.sbar-btn[title*="transcrib"]', title: 'Live transcription', body: 'Turn on captions + transcription. Transcripts are saved to the event tab so attendees can revisit later.', placement: 'top' },
   { sel: '.stage-side-tabs', title: 'Engage the room', body: 'Run Chat, Q&A and Polls from the side panel — push the best questions or polls onto the stage in one click.', placement: 'left' },
-  { sel: '.stage-cbtn.danger', title: 'Wrap the event', body: 'When you leave, recording stops and your transcript + analytics are filed under the event automatically.', placement: 'top' },
+  { sel: '.stage-leave', title: 'Wrap the event', body: 'When you leave, recording stops and your transcript + analytics are filed under the event automatically.', placement: 'top' },
 ];
 
 const GUEST_STEPS = [
   { sel: '.stage-nav-tabs', title: 'Welcome to the event', body: 'Hop between the live Stage, breakout Rooms, the Agenda and Sponsors right here.', placement: 'bottom' },
   { sel: '.stage-canvas', title: 'The main stage', body: 'Speakers are live here. Turn on captions any time if you prefer to read along.', placement: 'top' },
-  { sel: '.stage-cbtn.on', title: 'Mic & camera', body: 'You join muted by default. Unmute or share video when a host invites you up.', placement: 'top' },
-  { sel: '.stage-raise', title: 'Raise your hand', body: 'Want to speak or ask something out loud? Raise your hand and the host will see it.', placement: 'top' },
+  { sel: '.sbar-tile.on', title: 'Mic & camera', body: 'You join muted by default. Unmute or share video when a host invites you up.', placement: 'top' },
+  { sel: '.stage-raise', title: 'Raise your hand', body: 'Want to speak or ask something out loud? Open React and raise your hand — the host will see it.', placement: 'top' },
   { sel: '.stage-side-tab', title: 'Chat with the room', body: 'Group chat, direct messages, Q&A and Polls all live in this side panel.', placement: 'left' },
   { sel: '.stage-side-tabs', title: 'Ask a question', body: 'Drop questions in Q&A and upvote others — the host pulls top questions on stage.', placement: 'left' },
   { sel: '.stage-attendee-pill', title: 'You’re not alone', body: 'See how many people are watching live with you — engagement gets better the more you participate.', placement: 'bottom' },

@@ -1960,12 +1960,12 @@ function StudioPage({ onToast, initialView = 'recordings' }) {
     }, 850);
   };
   const recordings = [
-    { name: 'Accenture Leadership Summit — Reinventing Work', coverTitle: 'REINVENTING WORK FOR THE AI ERA', speaker: 'Ethan Carter', dur: '48:12', date: 'May 20', views: '3,204', q: '4K', thumb: './assets/recording-accenture-virtual-v4.png', brand: 'Accenture', brandLogo: './assets/brands/accenture-white.svg', metrics: [['800','Attendees'],['36m','Avg. watch'],['88','New leads']] },
-    { name: 'Stanford Innovation Forum — Designing for Presence', coverTitle: 'DESIGNING THE FUTURE OF PRESENCE', speaker: 'Dr. Priya Nair', dur: '1:12:40', date: 'May 20', views: '1,486', q: '1080p', thumb: './assets/recording-stanford-virtual-v4.png', brand: 'Stanford', brandLogo: './assets/brands/stanford-white.svg', metrics: [['642','Attendees'],['42m','Avg. watch'],['74','New leads']] },
-    { name: 'Sony Future of Media Keynote', coverTitle: 'THE NEXT ERA OF IMMERSIVE MEDIA', speaker: 'Maya Chen', dur: '34:08', date: 'Apr 17', views: '892', q: '1080p', thumb: './assets/recording-sony-virtual-v4.png', brand: 'Sony', brandLogo: './assets/brands/sony-white.svg', metrics: [['1.2K','Attendees'],['31m','Avg. watch'],['126','New leads']] },
-    { name: 'HP Product Design Workshop', coverTitle: 'DESIGNING PRODUCTS PEOPLE LOVE', speaker: 'Jordan Lee', dur: '52:31', date: 'Apr 17', views: '1,140', q: '1080p', thumb: './assets/recording-hp-virtual-v4.png', brand: 'HP', brandLogo: './assets/brands/hp-white.svg', metrics: [['916','Attendees'],['39m','Avg. watch'],['103','New leads']] },
-    { name: 'SpatialChat Customer Experience Forum', coverTitle: 'BUILDING VIRTUAL EXPERIENCES PEOPLE REMEMBER', speaker: 'Elena Torres', dur: '46:18', date: 'Mar 28', views: '1,728', q: '4K', thumb: './assets/recording-accenture-stage-v2.png', brand: 'SpatialChat', brandLogo: './assets/brands/spatialchat-wordmark-white.png', metrics: [['1.4K','Attendees'],['38m','Avg. watch'],['142','New leads']] },
-    { name: 'Stanford Digital Leadership Roundtable', coverTitle: 'LEADING WITH CLARITY IN A DISTRIBUTED WORLD', speaker: 'Professor Daniel Kim', dur: '41:05', date: 'Mar 14', views: '1,052', q: '1080p', thumb: './assets/recording-stanford-panel.png', brand: 'Stanford', brandLogo: './assets/brands/stanford-white.svg', metrics: [['784','Attendees'],['34m','Avg. watch'],['91','New leads']] },
+    { name: 'Accenture Leadership Summit — Reinventing Work', coverTitle: 'REINVENTING WORK FOR THE AI ERA', speaker: 'Ethan Carter', dur: '48:12', date: 'May 20', views: '3,204', q: '4K', thumb: './assets/recording-accenture-virtual-v4.png', video: './assets/videos/filmed/studio-filmed-showreel.mp4', brand: 'Accenture', brandLogo: './assets/brands/accenture-white.svg', metrics: [['800','Attendees'],['36m','Avg. watch'],['88','New leads']] },
+    { name: 'Stanford Innovation Forum — Designing for Presence', coverTitle: 'DESIGNING THE FUTURE OF PRESENCE', speaker: 'Dr. Priya Nair', dur: '1:12:40', date: 'May 20', views: '1,486', q: '1080p', thumb: './assets/recording-stanford-virtual-v4.png', video: './assets/videos/filmed/woman-presenter.mp4', brand: 'Stanford', brandLogo: './assets/brands/stanford-white.svg', metrics: [['642','Attendees'],['42m','Avg. watch'],['74','New leads']] },
+    { name: 'Sony Future of Media Keynote', coverTitle: 'THE NEXT ERA OF IMMERSIVE MEDIA', speaker: 'Maya Chen', dur: '34:08', date: 'Apr 17', views: '892', q: '1080p', thumb: './assets/recording-sony-virtual-v4.png', video: './assets/videos/filmed/studio-virtual-showreel.mp4', brand: 'Sony', brandLogo: './assets/brands/sony-white.svg', metrics: [['1.2K','Attendees'],['31m','Avg. watch'],['126','New leads']] },
+    { name: 'HP Product Design Workshop', coverTitle: 'DESIGNING PRODUCTS PEOPLE LOVE', speaker: 'Jordan Lee', dur: '52:31', date: 'Apr 17', views: '1,140', q: '1080p', thumb: './assets/recording-hp-virtual-v4.png', video: './assets/videos/filmed/senior-audience.mp4', brand: 'HP', brandLogo: './assets/brands/hp-white.svg', metrics: [['916','Attendees'],['39m','Avg. watch'],['103','New leads']] },
+    { name: 'SpatialChat Customer Experience Forum', coverTitle: 'BUILDING VIRTUAL EXPERIENCES PEOPLE REMEMBER', speaker: 'Elena Torres', dur: '46:18', date: 'Mar 28', views: '1,728', q: '4K', thumb: './assets/recording-accenture-stage-v2.png', video: './assets/videos/filmed/presenter-speaking.mp4', brand: 'SpatialChat', brandLogo: './assets/brands/spatialchat-wordmark-white.png', metrics: [['1.4K','Attendees'],['38m','Avg. watch'],['142','New leads']] },
+    { name: 'Stanford Digital Leadership Roundtable', coverTitle: 'LEADING WITH CLARITY IN A DISTRIBUTED WORLD', speaker: 'Professor Daniel Kim', dur: '41:05', date: 'Mar 14', views: '1,052', q: '1080p', thumb: './assets/recording-stanford-panel.png', video: './assets/videos/filmed/video-call.mp4', brand: 'Stanford', brandLogo: './assets/brands/stanford-white.svg', metrics: [['784','Attendees'],['34m','Avg. watch'],['91','New leads']] },
   ];
   const blogDrafts = [
     { title: 'The human advantage: leading teams through the AI era', tag: 'Executive insight', time: '18:42–20:16', deck: 'Technology can connect a distributed team. Only leadership can make people feel invited to contribute. Here is what the strongest teams do differently.' },
@@ -1973,16 +1973,24 @@ function StudioPage({ onToast, initialView = 'recordings' }) {
     { title: 'Five ways to make virtual participation feel natural', tag: 'Practical guide', time: '31:15–35:02', deck: 'The most effective virtual experiences remove friction, create visible invitations and reward contribution in the moment.' },
     { title: 'What event engagement reveals about modern leadership', tag: 'Research story', time: '38:44–41:20', deck: 'Attention, contribution and return visits reveal more about leadership impact than attendance alone.' },
   ];
+  // Studio library (recordings + clips) is the source for playlist items; StudioPage owns playlist state so the nav count stays live.
+  const playlistLibrary = recordings.map((r, i) => ({ libId: `rec-${i}`, kind: 'recording', title: r.name, dur: r.dur, meta: r.speaker, thumb: r.thumb, src: r.video }))
+    .concat(clips.map((c, i) => ({ libId: `clip-${i}`, kind: 'clip', title: c.title, dur: c.dur, meta: c.event, thumb: c.image, src: c.video })));
+  const [playlists, setPlaylists] = window.useStudioPlaylists();
+  const [podcastSeries, setPodcastSeries] = usePageState(() => window.seedStudioPodcasts());
   const nav = [
     { id: 'recordings', label: 'Recordings', meta: `${recordings.length} source videos`, count: recordings.length, icon: Icon.recording },
     { id: 'clips', label: 'Clips', meta: '38 ready', count: 38, icon: Icon.video },
     { id: 'social', label: 'Social', meta: '12 channel drafts', count: 12, icon: Icon.send },
     { id: 'blogs', label: 'Blog', meta: '6 posts', count: 6, icon: Icon.doc },
+    { id: 'playlists', label: 'Video playlists', meta: `${playlists.length} playlist${playlists.length === 1 ? '' : 's'}`, count: playlists.length || null, icon: Icon.layers },
+    { id: 'podcasts', label: 'Podcast series', meta: `${podcastSeries.length} series`, count: podcastSeries.length || null, icon: Icon.mic },
     { id: 'brand', label: 'Settings', meta: 'Accenture active', icon: Icon.customize },
   ];
   const handleStudioAction = (event) => {
     const control = event.target.closest('button,a');
     if (!control || control.disabled) return;
+    if (control.closest('[data-studio-quiet]')) return; // sections that send their own toasts
     const label = control.getAttribute('aria-label') || control.innerText?.replace(/\s+/g,' ').trim();
     if (label) ping(`${label.split('·')[0].trim()} — ready`);
   };
@@ -2259,6 +2267,9 @@ function StudioPage({ onToast, initialView = 'recordings' }) {
           </article>
         </div>
       </section>}
+
+      {view === 'playlists' && <window.StudioPlaylists playlists={playlists} setPlaylists={setPlaylists} library={playlistLibrary} onToast={ping}/>}
+      {view === 'podcasts' && <window.StudioPodcasts series={podcastSeries} setSeries={setPodcastSeries} onToast={ping}/>}
 
       {view === 'brand' && <section className="content-studio-brand-page">
         <div className="content-studio-library-head"><div><h2>Settings</h2><p>Production-ready identity controls for every event-led asset.</p></div><button className="plat-cta" onClick={()=>ping('Settings saved and synced')}><Icon.check size={14}/> Save and sync</button></div>

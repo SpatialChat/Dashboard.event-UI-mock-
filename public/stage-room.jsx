@@ -107,7 +107,8 @@ const SHARE_DESTS = [
   { id: 'download', name: 'Download', sub: 'MP4 to your device', color: '#5B5BF5', mark: '↓' },
 ];
 
-const SIDE_TABS = ['Chat', 'People', 'Q&A', 'Polls'];
+const SIDE_TABS = ['Chat', 'Q&A', 'Polls'];            // always visible in the panel header
+const SIDE_MORE_TABS = ['People', 'Playlists'];         // reached from the ⋮ menu; shown as a 4th tab while open
 
 const AGENDA = [
   { time: '2:30pm', dur: '15 min', title: 'Doors open & networking', speaker: 'Lounge', tag: 'Pre-show', done: true },
@@ -149,11 +150,19 @@ const CHAT_SEED = [
   { who: 'Rachel Sullivan', time: '3:15pm', photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&q=80', text: 'Customer testimonials are a great place to start tbh… success always resonates well.' },
 ];
 
+const STAGE_ME = { name: 'Ethan Carter', photo: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=160&q=80' };
+const QA_ME = STAGE_ME.name;
+const LISTENER_COUNTDOWN = 15 * 60;
 const QA_SEED = [
-  { id: 1, q: 'How do you measure ROI on a virtual event versus an in-person one?', who: 'Kevin Morgan', votes: 24, onstage: false },
-  { id: 2, q: 'What integrations do you support for pushing leads into our CRM?', who: 'Ashley Bennett', votes: 18, onstage: false },
-  { id: 3, q: 'Can attendees rewatch sessions on demand afterwards?', who: 'Samuel Green', votes: 12, onstage: false },
-  { id: 4, q: 'Any tips for keeping energy up in a 3-hour event?', who: 'Megan Collins', votes: 7, onstage: false },
+  { id: 1, q: 'How do you measure ROI on a virtual event versus an in-person one?', who: 'Kevin Morgan', votes: 24, ago: '4m', answered: false,
+    replies: [
+      { id: 11, who: 'Rachel Sullivan', ago: '3m', text: 'We track pipeline influenced per attendee — virtual usually wins on cost per lead.' },
+      { id: 12, who: 'Emily Parker', ago: '2m', text: 'Great question — I’ll cover this in the next segment.', host: true },
+    ] },
+  { id: 2, q: 'What integrations do you support for pushing leads into our CRM?', who: 'Ashley Bennett', votes: 18, ago: '6m', answered: false, replies: [] },
+  { id: 3, q: 'Can attendees rewatch sessions on demand afterwards?', who: QA_ME, mine: true, votes: 12, ago: '12m', answered: true,
+    replies: [{ id: 31, who: 'Jake Thompson', ago: '10m', text: 'Yes — recordings land in the event page within an hour.', host: true }] },
+  { id: 4, q: 'Any tips for keeping energy up in a 3-hour event?', who: 'Megan Collins', votes: 7, ago: '15m', answered: true, replies: [] },
 ];
 
 const POLL = {
@@ -212,12 +221,31 @@ function StageFloatingPop({ anchorRef, className, children, onClose }) {
   );
 }
 
+/* Bottom-bar icons drawn to match the stage control-bar design. */
+const sbarSvg = (children, size = 24) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
+const StageBarIcon = {
+  share: () => sbarSvg(<><path d="M14 4H5.5A2.5 2.5 0 0 0 3 6.5v8A2.5 2.5 0 0 0 5.5 17h13a2.5 2.5 0 0 0 2.5-2.5V11"/><path d="M8 21h8M12 17v4M17 3h4v4M21 3l-6 6"/></>),
+  chat: () => sbarSvg(<><path d="M12 3.5c4.97 0 9 3.36 9 7.5s-4.03 7.5-9 7.5c-1.1 0-2.15-.16-3.12-.46L4 20l1.4-3.9C4.2 14.8 3 13 3 11c0-4.14 4.03-7.5 9-7.5Z"/><path d="M8.5 10h7M8.5 13h4.5"/></>),
+  smile: () => sbarSvg(<><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></>),
+  record: () => sbarSvg(<><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></>),
+  globe: () => sbarSvg(<><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.75 5.6 3.75 9S14.5 18.4 12 21c-2.5-2.6-3.75-5.6-3.75-9S9.5 5.6 12 3Z"/></>),
+  cc: () => sbarSvg(<><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M10.6 10.4a2.1 2.1 0 1 0 0 3.2M16.6 10.4a2.1 2.1 0 1 0 0 3.2"/></>),
+  caret: () => sbarSvg(<path d="m7 10 5 5 5-5"/>, 16),
+  cam: () => sbarSvg(<><rect x="2.75" y="6" width="13.5" height="12" rx="2.5"/><path d="m16.25 10.5 5-3v9l-5-3"/></>),
+  mic: () => sbarSvg(<><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></>),
+  exit: () => sbarSvg(<><path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10"/><path d="M14.5 7.5 19 12l-4.5 4.5M19 12H9"/></>),
+  power: () => sbarSvg(<><path d="M12 3v8"/><path d="M6.6 6.6a7.5 7.5 0 1 0 10.8 0"/></>),
+  dots: () => sbarSvg(<><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></>),
+};
+
 function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
   const [tab, setTab] = useStageState('Chat');
   const [micOn, setMicOn] = useStageState(true);
   const [camOn, setCamOn] = useStageState(true);
   const [raiseHand, setRaiseHand] = useStageState(false);
-  const [captionsOn, setCaptionsOn] = useStageState(true);
+  const [captionsOn, setCaptionsOn] = useStageState(false); // live captions start off; the user turns them on
   const [lang, setLang] = useStageState('en');
   const [capIdx, setCapIdx] = useStageState(0);
   const [logoSize, setLogoSize] = useStageState(30);
@@ -226,15 +254,21 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
   const [canvasBg, setCanvasBg] = useStageState('ocean');
   const langBtnRef = useStageRef(null);
   const recBtnRef = useStageRef(null);
+  const capBtnRef = useStageRef(null);
+  const reactBtnRef = useStageRef(null);
+  const [captionSize, setCaptionSize] = useStageState('md'); // 'sm' | 'md' | 'lg'
+  const [role, setRole] = useStageState('speaker'); // 'speaker' on stage | 'listener' in the audience
+  const [reactions, setReactions] = useStageState([]); // floating emoji bursts on the canvas
   const [stageFont, setStageFont] = useStageState('Geist');
   const [logoImg, setLogoImg] = useStageState(null);
-  const [onStage, setOnStage] = useStageState('none'); // 'none' | 'poll' | 'qa'
+  const [onStage, setOnStage] = useStageState('none'); // 'none' | 'poll' | 'qa' | 'playlist'
+  const [stagePlaylist, setStagePlaylist] = useStageState(null); // { playlistId, index } while a Studio playlist is on stage
+  const [studioPlaylists] = window.useStudioPlaylists();
   const [recording, setRecording] = useStageState(false);
   const [recTime, setRecTime] = useStageState(0);
   const [transcribing, setTranscribing] = useStageState(false);
   const [quality, setQuality] = useStageState('1080');
-  const [elapsed, setElapsed] = useStageState(2589); // 43:09
-  const [pop, setPop] = useStageState(null); // 'bg' | 'rec' | 'lang' | null
+  const [pop, setPop] = useStageState(null); // 'bg' | 'rec' | 'lang' | 'cap' | 'react' | null
   const [modal, setModal] = useStageState(null); // 'clip' | 'share'
   const [pollVote, setPollVote] = useStageState(null);
   const [qa, setQa] = useStageState(QA_SEED);
@@ -246,7 +280,6 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
   const showToast = (m) => { setToast(m); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast(null), 1900); };
 
   // event timer
-  useStageFx(() => { const t = setInterval(() => setElapsed(e => e + 1), 1000); return () => clearInterval(t); }, []);
   // recording timer
   useStageFx(() => { if (!recording) return; const t = setInterval(() => setRecTime(s => s + 1), 1000); return () => clearInterval(t); }, [recording]);
   // captions ticker
@@ -272,6 +305,87 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
   const upvoteQa = (id) => {
     setQaVotes(v => ({ ...v, [id]: !v[id] }));
   };
+  // Studio playlist on stage — same "Show on stage" flow as polls and Q&A.
+  const livePlaylist = onStage === 'playlist' && stagePlaylist ? studioPlaylists.find(p => p.id === stagePlaylist.playlistId) : null;
+  const playlistLive = livePlaylist ? stagePlaylist : null;
+  const showPlaylistOnStage = (playlistId) => { setStagePlaylist({ playlistId, index: 0 }); setOnStage('playlist'); showToast('Playlist on stage'); };
+  const setPlaylistIndex = (index) => setStagePlaylist(cur => {
+    const pl = cur && studioPlaylists.find(p => p.id === cur.playlistId);
+    return pl ? { ...cur, index: Math.max(0, Math.min(index, pl.items.length - 1)) } : cur;
+  });
+  const removePlaylistFromStage = (msg = 'Playlist removed from stage') => { setOnStage('none'); setStagePlaylist(null); showToast(msg); };
+  useStageFx(() => {
+    // Playlist deleted or emptied in Studio while live → take it off stage.
+    if (onStage === 'playlist' && (!livePlaylist || livePlaylist.items.length === 0)) { setOnStage('none'); setStagePlaylist(null); }
+  }, [onStage, livePlaylist]);
+  // Side panel header: ⋮ menu + search shortcut into Q&A.
+  const [sideMenu, setSideMenu] = useStageState(false);
+  const [qaSearchSignal, setQaSearchSignal] = useStageState(0);
+  const sideMenuRef = useStageRef(null);
+  useStageFx(() => {
+    if (!sideMenu) return undefined;
+    const onDown = (e) => { if (!sideMenuRef.current?.contains(e.target)) setSideMenu(false); };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [sideMenu]);
+  // Q&A actions
+  const qaOpenCount = qa.filter(x => !x.answered).length;
+  const askQa = (text) => { setQa(list => [{ id: Date.now(), q: text, who: QA_ME, mine: true, votes: 0, ago: 'now', answered: false, replies: [] }, ...list]); showToast('Question posted'); };
+  const replyQa = (id, text) => {
+    setQa(list => list.map(x => (x.id === id ? { ...x, replies: [...x.replies, { id: Date.now(), who: QA_ME, mine: true, ago: 'now', text }] } : x)));
+  };
+  const toggleQaAnswered = (id) => {
+    const item = qa.find(x => x.id === id);
+    setQa(list => list.map(x => (x.id === id ? { ...x, answered: !x.answered } : x)));
+    showToast(item && !item.answered ? 'Marked as answered' : 'Question reopened');
+  };
+  const deleteQa = (id) => {
+    if (onStage === 'qa' && presentedQa?.id === id) setOnStage('none');
+    setQa(list => list.filter(x => x.id !== id));
+    showToast('Question deleted');
+  };
+  const unpresentQa = () => { setOnStage('none'); showToast('Question removed from stage'); };
+  const sendReaction = (emoji) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setReactions(list => list.concat({ id, emoji, x: 10 + Math.random() * 80 }));
+    setTimeout(() => setReactions(list => list.filter(r => r.id !== id)), 2600);
+  };
+  // Speaker ↔ listener. Listeners keep watching the same stage; only the bottom bar swaps to listener controls.
+  const toggleRole = () => {
+    setPop(null);
+    if (role === 'speaker') { setRole('listener'); setMicOn(false); setCamOn(false); showToast('You’re back with the listeners'); }
+    else { setRole('speaker'); setMicOn(true); setCamOn(true); setRaiseHand(false); showToast('You’re on stage as a speaker'); }
+  };
+  const moreBtnRef = useStageRef(null);
+  // Listener view: host-style countdown in the bottom-left corner.
+  const [countdown, setCountdown] = useStageState(LISTENER_COUNTDOWN);
+  const [countdownOn, setCountdownOn] = useStageState(false);
+  const [railOpen, setRailOpen] = useStageState(true); // left stage-tools rail
+  useStageFx(() => {
+    if (!countdownOn) return undefined;
+    const id = setInterval(() => setCountdown(c => {
+      if (c <= 1) { setCountdownOn(false); return 0; }
+      return c - 1;
+    }), 1000);
+    return () => clearInterval(id);
+  }, [countdownOn]);
+  const resetCountdown = () => { setCountdownOn(false); setCountdown(LISTENER_COUNTDOWN); showToast('Timer reset to 15:00'); };
+  const toggleChatPanel = () => {
+    if (sideOpen && tab === 'Chat') setSideOpen(false);
+    else { setTab('Chat'); setSideOpen(true); }
+  };
+  // Chat control is shared by the speaker and listener bar layouts.
+  const chatBtn = (
+          <button type="button" className={`sbar-btn ${sideOpen && tab === 'Chat' ? 'active' : ''}`} onClick={toggleChatPanel} aria-pressed={sideOpen && tab === 'Chat'}>
+            <span className="sbar-ico"><StageBarIcon.chat/></span>
+            <span className="sbar-label">Chat</span>
+          </button>
+  );
+  const togglePlaylistPanel = () => {
+    if (sideOpen && tab === 'Playlists') setSideOpen(false);
+    else { setTab('Playlists'); setSideOpen(true); }
+  };
+
   const presentQa = (item) => { setPresentedQa(item); setOnStage('qa'); setPop(null); showToast('Question on stage'); };
 
   return (
@@ -310,6 +424,8 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
             <span className="stage-chat-unread" aria-label="9 unread messages">9</span>
           </button>
           <span className="stage-attendee-pill"><Icon.user size={13}/> 482 watching</span>
+          <button type="button" className="icon-btn" onClick={() => setModal('summary')} title="AI summary" aria-label="Open AI summary"><Icon.doc size={18}/></button>
+          <button type="button" className="icon-btn" onClick={() => setModal('customize')} title="Brand the stage" aria-label="Customise stage branding"><Icon.customize size={18}/></button>
           <button className="stage-golive" onClick={() => setModal('destination')}><span className="stage-golive-dot"/> Go Live</button>
           <button className="icon-btn" onClick={onToggleTheme} title="Toggle theme">
             {theme === 'light' ? <Icon.moon size={18}/> : <Icon.sun size={18}/>}
@@ -320,7 +436,7 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
       <div className="stage-body">
         <div className="stage-stage-area">
           <div
-            className="stage-canvas"
+            className={`stage-canvas stage-studio ${railOpen ? 'rail-open' : ''}`}
             data-bg={bg}
             style={{
               fontFamily: `'${stageFont}', sans-serif`,
@@ -346,9 +462,23 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
               );
             })()}
 
-            {(onStage === 'poll' || onStage === 'qa') ? (
+            {railOpen ? (
+              <nav className="stage-rail" aria-label="Stage tools">
+                <button type="button" onClick={() => setModal('customize')}><ListenerIcon.title/><span>Title</span></button>
+                <button type="button" onClick={() => setModal('customize')}><ListenerIcon.brand/><span>Brand</span></button>
+                <button type="button" onClick={togglePlaylistPanel}><ListenerIcon.video/><span>Video</span></button>
+                <button type="button" onClick={() => setModal('rooms')}><ListenerIcon.room/><span>Room</span></button>
+                <button type="button" onClick={resetCountdown}><ListenerIcon.timer/><span>Timer</span></button>
+                <div className="stage-rail-div"/>
+                <button type="button" className="icon-only" aria-label="Collapse stage tools" title="Collapse tools" onClick={() => setRailOpen(false)}><ListenerIcon.panel/></button>
+              </nav>
+            ) : (
+              <button type="button" className="stage-rail-open" aria-label="Show stage tools" title="Show tools" onClick={() => setRailOpen(true)}><ListenerIcon.panel/></button>
+            )}
+
+            {(onStage === 'poll' || onStage === 'qa' || livePlaylist) ? (
               <div className="stage-overlay">
-                <div className="stage-overlay-speakers">
+                {role === 'speaker' && <div className="stage-overlay-speakers">
                   {SPEAKERS.map((s, i) => (
                     <div
                       key={i}
@@ -358,8 +488,11 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
                       <span className="speaker-photo"/>
                     </div>
                   ))}
-                </div>
-                {onStage === 'poll' ? (
+                </div>}
+                {livePlaylist ? (
+                  <StagePlaylistPlayer playlist={livePlaylist} index={playlistLive.index} onIndex={setPlaylistIndex}
+                    onFinish={() => removePlaylistFromStage('Playlist finished')}/>
+                ) : onStage === 'poll' ? (
                 <div className="stage-poll-card">
                   <div className="stage-poll-q">{POLL.q}</div>
                   <div className="stage-poll-opts">
@@ -384,6 +517,12 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
                 </div>
                 )}
               </div>
+            ) : role === 'listener' ? (
+              <div className="stage-empty">
+                <span className="stage-empty-me" style={{ backgroundImage: `url('${STAGE_ME.photo}')` }} title={`${STAGE_ME.name} (you) · listening`}>
+                  {raiseHand && <em aria-label="Hand raised">✋</em>}
+                </span>
+              </div>
             ) : (
               <div className={`stage-tiles count-${SPEAKERS.length}`}>
                 {SPEAKERS.map((s, i) => (
@@ -404,8 +543,12 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
               </div>
             )}
 
+            <div className="stage-reactions" aria-hidden="true">
+              {reactions.map(r => <span key={r.id} style={{ left: `${r.x}%` }}>{r.emoji}</span>)}
+            </div>
+
             {captionsOn && caption && (
-              <div className="stage-captions" key={`${lang}-${capIdx}`}>
+              <div className="stage-captions" data-size={captionSize} key={`${lang}-${capIdx}`}>
                 <div className="stage-caption-name">{caption.who}</div>
                 <div className="stage-caption-text">{caption.text}</div>
               </div>
@@ -416,133 +559,242 @@ function StageRoom({ theme, onToggleTheme, onLeave, onRequestJoin }) {
 
         {sideOpen && (
           <div className="stage-side">
-            <div className="stage-side-tabs">
-              {SIDE_TABS.map(t => (
-                <button key={t} className={`stage-side-tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
-                  {t}
-                  {t === 'Q&A' && <span className="tab-badge">{qa.length}</span>}
-                  {t === 'Chat' && <span className="tab-badge">9+</span>}
-                </button>
-              ))}
-              <button type="button" className="stage-side-close" onClick={() => setSideOpen(false)} title="Close panel" aria-label="Close side panel">
-                <Icon.caretRight size={16}/>
-              </button>
+            <div className="stage-side-tabs sside-head">
+              <div className="sside-tabs" role="tablist">
+                {SIDE_TABS.concat(SIDE_MORE_TABS.includes(tab) ? [tab] : []).map(t => {
+                  const badge = t === 'Q&A' ? qaOpenCount : t === 'Polls' ? 1 : t === 'Chat' ? '9+' : null;
+                  return (
+                    <button key={t} type="button" role="tab" aria-selected={tab === t} className={`stage-side-tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
+                      {t}
+                      {badge ? <span className="sside-badge">{badge}</span> : null}
+                      {t === 'Playlists' && playlistLive && <span className="sside-badge live">●</span>}
+                    </button>
+                  );
+                })}
+              </div>
+              <button type="button" className="sside-icon" aria-label="Search questions" title="Search questions"
+                onClick={() => { setTab('Q&A'); setQaSearchSignal(n => n + 1); }}><StagePanelIcon.search/></button>
+              <div className="sside-menu-wrap" ref={sideMenuRef}>
+                <button type="button" className={`sside-icon ${sideMenu ? 'open' : ''}`} aria-label="More panels" aria-haspopup="menu" aria-expanded={sideMenu}
+                  onClick={() => setSideMenu(m => !m)}><StagePanelIcon.kebab/></button>
+                {sideMenu && (
+                  <div className="sside-menu" role="menu">
+                    {SIDE_MORE_TABS.map(t => (
+                      <button key={t} type="button" role="menuitem" className={tab === t ? 'active' : ''} onClick={() => { setTab(t); setSideMenu(false); }}>
+                        {t === 'People' ? <Icon.users size={15}/> : <Icon.layers size={15}/>} {t}
+                        {t === 'Playlists' && playlistLive && <em>● Live</em>}
+                      </button>
+                    ))}
+                    <div className="sside-menu-div"/>
+                    <button type="button" role="menuitem" onClick={() => { setSideMenu(false); setSideOpen(false); }}><Icon.caretRight size={15}/> Close panel</button>
+                  </div>
+                )}
+              </div>
             </div>
             <div className="stage-side-body">
               {tab === 'Chat' && <StageChat showToast={showToast}/>}
               {tab === 'People' && <StagePeople showToast={showToast}/>}
-              {tab === 'Q&A' && <StageQa qa={qa} qaVotes={qaVotes} onUpvote={upvoteQa} onPresent={presentQa} presentedId={onStage === 'qa' ? presentedQa?.id : null}/>}
-              {tab === 'Polls' && <StagePoll pollVote={pollVote} onVote={votePoll} onShowStage={() => { setOnStage('poll'); showToast('Poll on stage'); }}/>}
+              {tab === 'Q&A' && <StageQa qa={qa} qaVotes={qaVotes} onUpvote={upvoteQa} onPresent={presentQa} onUnpresent={unpresentQa}
+                presentedId={onStage === 'qa' ? presentedQa?.id : null} onAsk={askQa} onToggleAnswered={toggleQaAnswered} onDelete={deleteQa} onReply={replyQa} searchSignal={qaSearchSignal}/>}
+              {tab === 'Polls' && <StagePoll pollVote={pollVote} onVote={votePoll} live={onStage === 'poll'}
+                onShowStage={() => { setOnStage('poll'); showToast('Poll on stage'); }}
+                onRemove={() => { setOnStage('none'); showToast('Poll removed from stage'); }}/>}
+              {tab === 'Playlists' && <StagePlaylistPanel live={playlistLive} onShowStage={showPlaylistOnStage}
+                onJump={setPlaylistIndex} onStep={(d) => setPlaylistIndex(playlistLive.index + d)} onRemove={() => removePlaylistFromStage()}/>}
               {tab === 'Media' && <StageMedia showToast={showToast}/>}
               {tab === 'Docs' && <StageDocs showToast={showToast}/>}
             </div>
+            <div className="sside-foot">Powered by <a href="https://www.questionpro.com" target="_blank" rel="noopener noreferrer">QuestionPro <StagePanelIcon.external/></a></div>
           </div>
         )}
       </div>
 
       <div className="stage-controls">
-        <span className="stage-timer">{fmt(elapsed)}</span>
-        <div className="stage-controls-cluster">
-          <button className={`stage-cbtn ${micOn ? 'on' : ''}`} onClick={() => { setMicOn(m => !m); showToast(micOn ? 'Mic muted' : 'Mic on'); }}>
-            <span className="stage-cbtn-ico">{micOn ? <Icon.mic size={18}/> : <Icon.micOff size={18}/>}</span>
-            <span className="stage-cbtn-label">Mic</span>
-          </button>
-          <button className={`stage-cbtn ${camOn ? 'on' : ''}`} onClick={() => { setCamOn(c => !c); showToast(camOn ? 'Camera off' : 'Camera on'); }}>
-            <span className="stage-cbtn-ico">{camOn ? <Icon.cam size={18}/> : <Icon.camOff size={18}/>}</span>
-            <span className="stage-cbtn-label">Camera</span>
-          </button>
-          <button className={`stage-cbtn ${captionsOn ? 'on' : ''}`} onClick={() => setCaptionsOn(c => !c)}>
-            <span className="stage-cbtn-ico"><Icon.text size={18}/></span>
-            <span className="stage-cbtn-label">Captions</span>
-          </button>
-          <button className="stage-cbtn" onClick={() => setModal('summary')}>
-            <span className="stage-cbtn-ico"><Icon.doc size={18}/></span>
-            <span className="stage-cbtn-label">Summary</span>
-          </button>
-          <button className="stage-cbtn" onClick={() => showToast('Sharing your screen…')}>
-            <span className="stage-cbtn-ico"><Icon.screenShare size={18}/></span>
-            <span className="stage-cbtn-label">Share</span>
+        <div className="stage-corner left">
+          <button type="button" className="stage-corner-btn" aria-label="Help" onClick={() => showToast('Help center opened')}><ListenerIcon.help/></button>
+          <button type="button" className="stage-corner-btn" aria-label="Report a problem" onClick={() => showToast('Thanks — report sent to support')}><ListenerIcon.bug/></button>
+          <div className={`stage-countdown ${countdownOn ? 'running' : ''}`}>
+            <span className="dot"/>
+            <span className="time">{fmt(countdown)}</span>
+            <button type="button" aria-label={countdownOn ? 'Pause timer' : 'Start timer'} onClick={() => setCountdownOn(r => !r)}>
+              {countdownOn ? <ListenerIcon.pause/> : <ListenerIcon.play/>}
+            </button>
+          </div>
+        </div>
+        <div className="stage-corner right">
+          <button type="button" className="stage-corner-btn wide" aria-label="Layout" onClick={() => showToast('Grid layout')}><ListenerIcon.grid/><ListenerIcon.caretUp/></button>
+          <button type="button" className={`stage-corner-btn ${sideOpen ? 'active' : ''}`} aria-label={sideOpen ? 'Hide side panel' : 'Show side panel'} onClick={() => setSideOpen(o => !o)}><ListenerIcon.panelRight/></button>
+        </div>
+        <div className="stage-controls-cluster stage-bar" role="toolbar" aria-label="Stage controls">
+          {role === 'listener' ? (
+            <button type="button" className="sbar-pill become" onClick={toggleRole}>Become a speaker</button>
+          ) : (
+            <>
+          <button type="button" className={`sbar-btn sbar-add ${sideOpen && tab === 'Playlists' ? 'active' : ''} ${playlistLive ? 'live' : ''}`}
+            onClick={togglePlaylistPanel} aria-pressed={sideOpen && tab === 'Playlists'} title="Add a Studio playlist to the stage">
+            <span className="sbar-ico"><Icon.plus size={20}/></span>
+            <span className="sbar-label">{playlistLive ? 'Playing' : 'Add'}</span>
           </button>
 
-          <div className="stage-pop-anchor" ref={langBtnRef}>
-            <button
-              type="button"
-              className={`stage-cbtn ${pop === 'lang' ? 'on' : ''}`}
-              onClick={(e) => { e.stopPropagation(); setPop(pop === 'lang' ? null : 'lang'); }}
-            >
-              <span className="stage-cbtn-ico"><Icon.globe size={18}/></span>
-              <span className="stage-cbtn-label">{(LANGUAGES.find(l => l.id === lang) || LANGUAGES[0]).id.toUpperCase()}</span>
+          <button type="button" className="sbar-btn" onClick={() => showToast('Sharing your screen…')}>
+            <span className="sbar-ico"><StageBarIcon.share/></span>
+            <span className="sbar-label">Share</span>
+          </button>
+
+              {chatBtn}
+
+          <div className="stage-pop-anchor" ref={reactBtnRef}>
+            <button type="button" className={`sbar-btn stage-raise ${pop === 'react' ? 'active' : ''} ${raiseHand ? 'raised' : ''}`}
+              onClick={(e) => { e.stopPropagation(); setPop(pop === 'react' ? null : 'react'); }} aria-haspopup="menu" aria-expanded={pop === 'react'}>
+              <span className="sbar-ico">{raiseHand ? <span className="sbar-emoji">✋</span> : <StageBarIcon.smile/>}</span>
+              <span className="sbar-label">React</span>
             </button>
-            {pop === 'lang' && (
-              <StageFloatingPop anchorRef={langBtnRef} className="stage-pop-lang" onClose={() => setPop(null)}>
-                <div className="stage-pop-title">Caption language</div>
-                {LANGUAGES.map(l => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    className={`stage-pop-item ${lang === l.id ? 'active' : ''}`}
-                    onClick={() => { setLang(l.id); setCapIdx(0); setPop(null); showToast(`Captions: ${l.name}`); }}
-                  >
-                    <span className="stage-pop-lang-native">{l.native}</span>
-                    <span className="stage-pop-lang-en">{l.name}</span>
-                    <span className="stage-pop-radio"/>
-                  </button>
-                ))}
+            {pop === 'react' && (
+              <StageFloatingPop anchorRef={reactBtnRef} className="stage-pop-react" onClose={() => setPop(null)}>
+                <div className="stage-pop-title">Send a reaction</div>
+                <div className="sbar-react-grid">
+                  {['👏', '❤️', '😂', '🎉', '👍', '🔥', '😮', '🙌'].map(e => (
+                    <button key={e} type="button" onClick={() => sendReaction(e)} aria-label={`React ${e}`}>{e}</button>
+                  ))}
+                </div>
+                <div className="stage-pop-divider"/>
+                <button type="button" className="stage-pop-item" onClick={() => { setRaiseHand(r => !r); setPop(null); showToast(raiseHand ? 'Hand lowered' : 'Hand raised'); }}>
+                  <span>✋ {raiseHand ? 'Lower hand' : 'Raise hand'}</span>
+                </button>
               </StageFloatingPop>
             )}
           </div>
 
-          <button type="button" className="stage-cbtn" onClick={() => setModal('customize')}>
-            <span className="stage-cbtn-ico"><Icon.customize size={18}/></span>
-            <span className="stage-cbtn-label">Brand</span>
-          </button>
-
-          <button type="button" className={`stage-cbtn stage-raise ${raiseHand ? 'on' : ''}`} onClick={() => { setRaiseHand(r => !r); showToast(raiseHand ? 'Hand lowered' : 'Hand raised'); }}>
-            <span className="stage-cbtn-ico">✋</span>
-            <span className="stage-cbtn-label">Hand</span>
-          </button>
+            </>
+          )}
 
           <div className="stage-pop-anchor" ref={recBtnRef}>
-            <button
-              type="button"
-              className={`stage-cbtn stage-record-btn ${recording ? 'recording' : ''} ${pop === 'rec' ? 'on' : ''}`}
-              onClick={(e) => { e.stopPropagation(); setPop(pop === 'rec' ? null : 'rec'); }}
-            >
-              <span className="stage-cbtn-ico"><span className={`stage-record-dot ${recording ? 'on' : ''}`}/></span>
-              <span className="stage-cbtn-label">{recording ? fmt(recTime) : 'Record'}</span>
+            <button type="button" className={`sbar-btn stage-record stage-record-btn ${recording ? 'recording' : ''} ${pop === 'rec' ? 'active' : ''}`}
+              onClick={(e) => { e.stopPropagation(); setPop(pop === 'rec' ? null : 'rec'); }} aria-haspopup="menu" aria-expanded={pop === 'rec'}>
+              <span className="sbar-ico"><StageBarIcon.record/></span>
+              <span className="sbar-label">{recording ? fmt(recTime) : 'Record'}</span>
             </button>
             {pop === 'rec' && (
-              <StageFloatingPop anchorRef={recBtnRef} className="stage-pop-rec" onClose={() => setPop(null)}>
-                <div className="stage-pop-title">Recording quality</div>
-                {QUALITIES.map(q => (
-                  <button key={q.id} type="button" className={`stage-pop-item stage-pop-quality ${quality === q.id ? 'active' : ''}`} onClick={() => { setQuality(q.id); showToast(`Quality: ${q.name}`); }}>
-                    <span>
-                      {q.name}
-                      <span className="q-badge">{q.badge}</span>
-                      <div className="stage-pop-sub">{q.sub}</div>
-                    </span>
-                    <span className="stage-pop-radio"/>
+                <StageFloatingPop anchorRef={recBtnRef} className="stage-pop-rec" onClose={() => setPop(null)}>
+                  <div className="stage-pop-title">Recording quality</div>
+                  {QUALITIES.map(q => (
+                    <button key={q.id} type="button" className={`stage-pop-item stage-pop-quality ${quality === q.id ? 'active' : ''}`} onClick={() => { setQuality(q.id); showToast(`Quality: ${q.name}`); }}>
+                      <span>
+                        {q.name}
+                        <span className="q-badge">{q.badge}</span>
+                        <div className="stage-pop-sub">{q.sub}</div>
+                      </span>
+                      <span className="stage-pop-radio"/>
+                    </button>
+                  ))}
+                  <div className="stage-pop-divider"/>
+                  <button type="button" className="stage-pop-item" onClick={() => { setRecording(r => !r); setPop(null); showToast(recording ? 'Recording stopped' : 'Recording started'); }}>
+                    <span className={recording ? 'stage-pop-danger' : ''}>{recording ? 'Stop recording' : 'Start recording'}</span>
+                  </button>
+                  <button type="button" className="stage-pop-item" onClick={() => { setTranscribing(t => !t); setPop(null); showToast(transcribing ? 'Transcription stopped' : 'Transcription started'); }}>
+                    <span className={transcribing ? 'stage-pop-danger' : ''}>{transcribing ? 'Stop transcription' : 'Start transcription'}</span>
+                  </button>
+                </StageFloatingPop>
+            )}
+          </div>
+
+          <div className="stage-pop-anchor sbar-split" ref={langBtnRef}>
+            <button type="button" className={`sbar-btn ${transcribing ? 'live' : ''}`} title="Live transcription"
+              onClick={() => { setTranscribing(t => !t); showToast(transcribing ? 'Transcription stopped' : 'Transcribing live'); }} aria-pressed={transcribing}>
+              <span className="sbar-ico"><StageBarIcon.globe/>{transcribing && <span className="sbar-live-dot"/>}</span>
+              <span className="sbar-label">Transcribe</span>
+            </button>
+            <button type="button" className={`sbar-caret ${pop === 'lang' ? 'open' : ''}`} aria-label="Transcription language" aria-expanded={pop === 'lang'}
+              onClick={(e) => { e.stopPropagation(); setPop(pop === 'lang' ? null : 'lang'); }}><StageBarIcon.caret/></button>
+            {pop === 'lang' && (
+                <StageFloatingPop anchorRef={langBtnRef} className="stage-pop-lang" onClose={() => setPop(null)}>
+                  <div className="stage-pop-title">Transcription & caption language</div>
+                  {LANGUAGES.map(l => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      className={`stage-pop-item ${lang === l.id ? 'active' : ''}`}
+                      onClick={() => { setLang(l.id); setCapIdx(0); setPop(null); showToast(`Captions: ${l.name}`); }}
+                    >
+                      <span className="stage-pop-lang-native">{l.native}</span>
+                      <span className="stage-pop-lang-en">{l.name}</span>
+                      <span className="stage-pop-radio"/>
+                    </button>
+                  ))}
+                </StageFloatingPop>
+            )}
+          </div>
+
+          <div className="stage-pop-anchor sbar-split" ref={capBtnRef}>
+            <button type="button" className={`sbar-btn ${captionsOn ? '' : 'off'}`} onClick={() => { setCaptionsOn(c => !c); if (pop === 'cap') setPop(null); }} aria-pressed={captionsOn}>
+              <span className="sbar-ico"><StageBarIcon.cc/></span>
+              <span className="sbar-label">Captions</span>
+            </button>
+            <button type="button" className={`sbar-caret ${pop === 'cap' ? 'open' : ''}`} aria-label="Caption size" aria-expanded={pop === 'cap'} disabled={!captionsOn}
+              onClick={(e) => { e.stopPropagation(); setPop(pop === 'cap' ? null : 'cap'); }}><StageBarIcon.caret/></button>
+            {pop === 'cap' && (
+              <StageFloatingPop anchorRef={capBtnRef} className="stage-pop-cap" onClose={() => setPop(null)}>
+                <div className="stage-pop-title">Caption size</div>
+                {[['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']].map(([id, name]) => (
+                  <button key={id} type="button" className={`stage-pop-item ${captionSize === id ? 'active' : ''}`} onClick={() => { setCaptionSize(id); setPop(null); }}>
+                    <span>{name}</span><span className="stage-pop-radio"/>
                   </button>
                 ))}
-                <div className="stage-pop-divider"/>
-                <button type="button" className="stage-pop-item" onClick={() => { setRecording(r => !r); setPop(null); showToast(recording ? 'Recording stopped' : 'Recording started'); }}>
-                  <span className={recording ? 'stage-pop-danger' : ''}>{recording ? 'Stop recording' : 'Start recording'}</span>
-                </button>
-                <button type="button" className="stage-pop-item" onClick={() => { setTranscribing(t => !t); setPop(null); showToast(transcribing ? 'Transcription stopped' : 'Transcription started'); }}>
-                  <span className={transcribing ? 'stage-pop-danger' : ''}>{transcribing ? 'Stop transcription' : 'Start transcription'}</span>
-                </button>
               </StageFloatingPop>
             )}
           </div>
 
-          <button type="button" className={`stage-cbtn ${transcribing ? 'on' : ''}`} onClick={() => { setTranscribing(t => !t); showToast(transcribing ? 'Transcription stopped' : 'Transcribing live'); }}>
-            <span className="stage-cbtn-ico"><Icon.text size={18}/></span>
-            <span className="stage-cbtn-label">{transcribing ? 'Live' : 'Transcribe'}</span>
+          {role === 'listener' ? (
+            <>
+              {chatBtn}
+
+              <div className="sbar-quick" role="group" aria-label="Quick reactions">
+                {['👍', '👏', '🔥', '🎉', '😂', '😍'].map(e => (
+                  <button key={e} type="button" className="sbar-quick-btn" onClick={() => sendReaction(e)} aria-label={`React ${e}`}>{e}</button>
+                ))}
+              </div>
+
+              <div className="stage-pop-anchor" ref={moreBtnRef}>
+                <button type="button" className={`sbar-btn sbar-more stage-raise ${pop === 'more' ? 'active' : ''}`} aria-label="More options" aria-haspopup="menu" aria-expanded={pop === 'more'}
+                  onClick={(e) => { e.stopPropagation(); setPop(pop === 'more' ? null : 'more'); }}>
+                  <span className="sbar-ico">{raiseHand ? <span className="sbar-emoji">✋</span> : <StageBarIcon.dots/>}</span>
+                </button>
+                {pop === 'more' && (
+                  <StageFloatingPop anchorRef={moreBtnRef} className="stage-pop-more" onClose={() => setPop(null)}>
+                    <button type="button" className="stage-pop-item" onClick={() => { setRaiseHand(r => !r); setPop(null); showToast(raiseHand ? 'Hand lowered' : 'Hand raised — the host will see it'); }}>
+                      <span>✋ {raiseHand ? 'Lower hand' : 'Raise hand'}</span>
+                    </button>
+                    <button type="button" className="stage-pop-item" onClick={() => { setPop(null); setModal('summary'); }}><span>AI summary</span></button>
+                    <button type="button" className="stage-pop-item" onClick={() => { setPop(null); setTab('Q&A'); setSideOpen(true); }}><span>Ask a question</span></button>
+                  </StageFloatingPop>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+          <button type="button" className={`sbar-btn sbar-tile ${camOn ? 'on' : 'muted'}`}
+            onClick={() => { setCamOn(c => !c); showToast(camOn ? 'Camera off' : 'Camera on'); }} aria-pressed={camOn}>
+            <span className="sbar-ico">{camOn ? <StageBarIcon.cam/> : <Icon.camOff size={20}/>}</span>
+            <span className="sbar-label">Camera</span>
           </button>
 
-          <button type="button" className="stage-cbtn danger" onClick={onLeave}>
-            <span className="stage-cbtn-ico"><Icon.power size={18}/></span>
-            <span className="stage-cbtn-label">Leave</span>
+          <button type="button" className={`sbar-btn sbar-tile ${micOn ? 'on' : 'muted'}`}
+            onClick={() => { setMicOn(m => !m); showToast(micOn ? 'Mic muted' : 'Mic on'); }} aria-pressed={micOn}>
+            <span className="sbar-ico">{micOn ? <StageBarIcon.mic/> : <Icon.micOff size={20}/>}</span>
+            <span className="sbar-label">Mic</span>
+          </button>
+
+          <button type="button" className="sbar-pill" onClick={toggleRole}>
+            <StageBarIcon.exit/>
+            <span>Back to the Listeners</span>
+          </button>
+
+            </>
+          )}
+
+          <button type="button" className="sbar-btn sbar-tile sbar-leave stage-leave" onClick={onLeave}>
+            <span className="sbar-ico"><StageBarIcon.power/></span>
+            <span className="sbar-label">Leave</span>
           </button>
         </div>
       </div>
@@ -695,32 +947,178 @@ function StageMessages() {
   );
 }
 
-function StageQa({ qa, qaVotes, onUpvote, onPresent, presentedId }) {
-  const sorted = [...qa].sort((a, b) => (b.votes + (qaVotes[b.id] ? 1 : 0)) - (a.votes + (qaVotes[a.id] ? 1 : 0)));
-  return (
-    <div className="qa-panel">
-      {sorted.map(item => {
-        const voted = qaVotes[item.id];
-        const live = presentedId === item.id;
-        return (
-          <div key={item.id} className={`qa-item ${live ? 'onstage' : ''}`}>
-            {live && <div className="qa-onstage-tag" style={{ marginBottom: 6 }}>● On stage now</div>}
-            <div className="qa-item-q">{item.q}</div>
-            <div className="qa-item-meta">
-              <span className="qa-item-who">{item.who}</span>
-              <button className={`qa-upvote ${voted ? 'voted' : ''}`} onClick={() => onUpvote(item.id)}>
-                ▲ {item.votes + (voted ? 1 : 0)}
-              </button>
-              <button className="qa-present" onClick={() => onPresent(item)}>Present</button>
-            </div>
+/* Panel icons drawn to match the side-panel design. */
+const sideSvg = (children, size = 20) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
+const StagePanelIcon = {
+  search: () => sideSvg(<><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></>),
+  kebab: () => sideSvg(<><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/></>),
+  up: () => sideSvg(<path d="M12 19V5M6 11l6-6 6 6"/>, 15),
+  check: () => sideSvg(<path d="m5 12.5 4.5 4.5L19 7.5"/>, 15),
+  send: () => sideSvg(<><path d="M4 12 20 4l-4.5 16-3.5-6.5L4 12Z"/><path d="m12 13.5 3.5-3.5"/></>),
+  external: () => sideSvg(<><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></>, 13),
+};
+
+/* Listener stage icons (left rail + bottom corners). */
+const ListenerIcon = {
+  title: () => sideSvg(<path d="M5 6V5h14v1M12 5v14M9.5 19h5"/>),
+  brand: () => sideSvg(<><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.6-9-7.6Z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7.5" r="1" fill="currentColor"/><circle cx="14.5" cy="7.5" r="1" fill="currentColor"/></>),
+  video: () => sideSvg(<><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5Z"/></>),
+  room: () => sideSvg(<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3M15 5v4M9 10v4M15 15v4"/>),
+  timer: () => sideSvg(<><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M10 3h4"/></>),
+  panel: () => sideSvg(<><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9 5v14"/></>),
+  panelRight: () => sideSvg(<><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M15 5v14"/></>),
+  help: () => sideSvg(<><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/></>),
+  bug: () => sideSvg(<><rect x="7.5" y="8" width="9" height="12" rx="4.5"/><path d="M9.5 8V6.5a2.5 2.5 0 0 1 5 0V8M7.5 13H4M20 13h-3.5M5 8.5l2.7 1.8M19 8.5l-2.7 1.8M5 18.5l2.7-1.6M19 18.5l-2.7-1.6M12 11v9"/></>),
+  play: () => sideSvg(<path d="m8 5.5 10 6.5-10 6.5Z"/>, 16),
+  pause: () => sideSvg(<path d="M9 5.5v13M15 5.5v13"/>, 16),
+  grid: () => sideSvg(<><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></>),
+  caretUp: () => sideSvg(<path d="m7 14 5-5 5 5"/>, 14),
+};
+
+/** Q&A tab: open questions first (most upvoted on top), answered ones below. */
+function StageQa({ qa, qaVotes, onUpvote, onPresent, onUnpresent, presentedId, onAsk, onToggleAnswered, onDelete, onReply, searchSignal }) {
+  const [query, setQuery] = useStageState('');
+  const [draft, setDraft] = useStageState('');
+  const [menuId, setMenuId] = useStageState(null);
+  const [threadId, setThreadId] = useStageState(null);   // question whose thread is expanded
+  const [replyDraft, setReplyDraft] = useStageState('');
+  const replyRef = useStageRef(null);
+  const replyListRef = useStageRef(null);
+  const openReplies = qa.find(x => x.id === threadId)?.replies.length ?? 0;
+  // Keep the newest reply in view when a thread opens or grows.
+  useStageFx(() => {
+    const el = replyListRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [threadId, openReplies]);
+  const openThread = (id) => { setReplyDraft(''); setThreadId(threadId === id ? null : id); };
+  useStageFx(() => { if (threadId != null) replyRef.current?.focus(); }, [threadId]);
+  const sendReply = (id) => { const text = replyDraft.trim(); if (!text) return; onReply(id, text); setReplyDraft(''); };
+  const searchRef = useStageRef(null);
+  const menuRef = useStageRef(null);
+  useStageFx(() => { if (searchSignal) searchRef.current?.focus(); }, [searchSignal]);
+  useStageFx(() => {
+    if (menuId == null) return undefined;
+    const onDown = (e) => { if (!menuRef.current?.contains(e.target)) setMenuId(null); };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [menuId]);
+
+  const score = (x) => x.votes + (qaVotes[x.id] ? 1 : 0);
+  const needle = query.trim().toLowerCase();
+  const visible = qa.filter(x => !needle || `${x.q} ${x.who} ${x.replies.map(r => r.text).join(' ')}`.toLowerCase().includes(needle));
+  const open = visible.filter(x => !x.answered).sort((a, b) => score(b) - score(a));
+  const answered = visible.filter(x => x.answered).sort((a, b) => score(b) - score(a));
+  const openTotal = qa.filter(x => !x.answered).length;
+  const submit = () => { const text = draft.trim(); if (!text) return; onAsk(text); setDraft(''); };
+
+  const card = (item) => {
+    const voted = !!qaVotes[item.id];
+    const live = presentedId === item.id;
+    return (
+      <article key={item.id} className={`sqa-card ${item.answered ? 'answered' : 'open'} ${live ? 'live' : ''}`}>
+        <div className="sqa-card-top">
+          <p className="sqa-q">{item.q}</p>
+          <div className="sqa-menu-wrap" ref={menuId === item.id ? menuRef : null}>
+            <button type="button" className="sqa-kebab" aria-label="Question options" aria-haspopup="menu" aria-expanded={menuId === item.id}
+              onClick={() => setMenuId(menuId === item.id ? null : item.id)}><StagePanelIcon.kebab/></button>
+            {menuId === item.id && (
+              <div className="sside-menu sqa-menu" role="menu">
+                <button type="button" role="menuitem" onClick={() => { onToggleAnswered(item.id); setMenuId(null); }}>{item.answered ? 'Reopen question' : 'Mark answered'}</button>
+                <button type="button" role="menuitem" onClick={() => { live ? onUnpresent() : onPresent(item); setMenuId(null); }}>{live ? 'Remove from stage' : 'Present on stage'}</button>
+                {item.mine && <><div className="sside-menu-div"/><button type="button" role="menuitem" className="danger" onClick={() => { onDelete(item.id); setMenuId(null); }}>Delete question</button></>}
+              </div>
+            )}
           </div>
-        );
-      })}
+        </div>
+        <div className="sqa-meta">
+          <div className="sqa-who">
+            <span className="sqa-line">
+              <span className="sqa-av" aria-hidden="true">{item.who.charAt(0).toUpperCase()}</span>
+              <span className="sqa-name">{item.who}</span><span className="sqa-dot">·</span><span className="sqa-ago">{item.ago}</span>
+            </span>
+            {(item.mine || item.answered || live) && (
+              <span className="sqa-chips">
+                {item.mine && <span className="sqa-chip">You</span>}
+                {item.answered && <span className="sqa-chip ok"><StagePanelIcon.check/> Answered</span>}
+                {live && <span className="sqa-chip live">● On stage</span>}
+              </span>
+            )}
+          </div>
+          <button type="button" className={`sqa-vote ${voted ? 'voted' : ''}`} aria-pressed={voted} aria-label={`Upvote (${score(item)})`} onClick={() => onUpvote(item.id)}>
+            <StagePanelIcon.up/>{score(item)}
+          </button>
+          <button type="button" className="sqa-present" onClick={() => (live ? onUnpresent() : onPresent(item))}>{live ? 'Stop' : 'Present'}</button>
+        </div>
+        <div className="sqa-actions">
+          <button type="button" className={`sqa-link ${threadId === item.id ? 'open' : ''}`} aria-expanded={threadId === item.id} onClick={() => openThread(item.id)}>
+            {item.replies.length ? `${item.replies.length} ${item.replies.length === 1 ? 'reply' : 'replies'}` : 'Reply'}
+          </button>
+          {!item.answered && (
+            <button type="button" className="sqa-link" onClick={() => onToggleAnswered(item.id)}>Mark answered</button>
+          )}
+        </div>
+        {threadId === item.id && (
+          <div className="sqa-thread">
+            {item.replies.length > 0 && (
+              <div className="sqa-reply-list" ref={replyListRef}>
+                {item.replies.map((r, i) => {
+                  const grouped = i > 0 && item.replies[i - 1].who === r.who; // same author back-to-back → no repeated header
+                  return (
+                    <div key={r.id} className={`sqa-reply ${grouped ? 'grouped' : ''}`}>
+                      <div className="sqa-reply-body">
+                        {!grouped && (
+                          <div className="sqa-reply-head">
+                            <strong>{r.mine ? 'You' : r.who}</strong>
+                            {r.host && <span className="sqa-reply-role">Speaker</span>}
+                            <span className="sqa-ago">· {r.ago}</span>
+                          </div>
+                        )}
+                        <p>{r.text}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            <form className="sqa-reply-form" onSubmit={(e) => { e.preventDefault(); sendReply(item.id); }}>
+              <input ref={replyRef} value={replyDraft} onChange={(e) => setReplyDraft(e.target.value)} placeholder="Write a reply..." maxLength={300} aria-label="Write a reply"/>
+              <button type="submit" className={replyDraft.trim() ? 'ready' : ''} disabled={!replyDraft.trim()} aria-label="Send reply"><StagePanelIcon.send/></button>
+            </form>
+          </div>
+        )}
+      </article>
+    );
+  };
+
+  return (
+    <div className="sqa">
+      <div className="sqa-scroll">
+        <div className="sqa-head">
+          <h3>Questions</h3>
+          <span className="sqa-count">{openTotal} open</span>
+          <span className="sqa-count">{qa.length - openTotal} answered</span>
+        </div>
+        <label className="sqa-search">
+          <StagePanelIcon.search/>
+          <input ref={searchRef} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search questions..." aria-label="Search questions"/>
+        </label>
+        {open.map(card)}
+        {open.length === 0 && !needle && <div className="sqa-empty">No open questions — new ones appear here.</div>}
+        {answered.length > 0 && <div className="sqa-divider"><span>Answered</span></div>}
+        {answered.map(card)}
+        {needle && open.length + answered.length === 0 && <div className="sqa-empty">No questions match “{query.trim()}”.</div>}
+      </div>
+      <form className="sqa-ask" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask a question..." maxLength={300} aria-label="Ask a question"/>
+        <button type="submit" className={draft.trim() ? 'ready' : ''} disabled={!draft.trim()} aria-label="Send question"><StagePanelIcon.send/></button>
+      </form>
     </div>
   );
 }
 
-function StagePoll({ pollVote, onVote, onShowStage }) {
+function StagePoll({ pollVote, onVote, live, onShowStage, onRemove }) {
   const total = POLL.opts.reduce((s, o) => s + o.votes, 0) + (pollVote ? 1 : 0);
   return (
     <div className="pollp">
@@ -737,9 +1135,18 @@ function StagePoll({ pollVote, onVote, onShowStage }) {
           );
         })}
       </div>
-      <button className="btn btn-secondary" style={{ width: '100%', marginTop: 16, justifyContent: 'center' }} onClick={onShowStage}>
-        <Icon.broadcast size={14}/> Show on stage
-      </button>
+      {live ? (
+        <>
+          <div className="pollp-live">● On stage now</div>
+          <button type="button" className="btn btn-secondary pollp-remove" style={{ width: '100%', marginTop: 8, justifyContent: 'center' }} onClick={onRemove}>
+            <Icon.close size={14}/> Remove from stage
+          </button>
+        </>
+      ) : (
+        <button type="button" className="btn btn-secondary" style={{ width: '100%', marginTop: 16, justifyContent: 'center' }} onClick={onShowStage}>
+          <Icon.broadcast size={14}/> Show on stage
+        </button>
+      )}
     </div>
   );
 }

@@ -1,0 +1,202 @@
+/* Stage bottom bar — redesigned control bar (Add · Share · Chat · React · Record · Transcribe ·
+   Captions · Camera · Mic · Back to the Listeners · Leave). Scoped to .stage-bar / .sbar-* so the
+   older .stage-cbtn overrides in stage-room.css don't apply. */
+
+.stage-controls-cluster.stage-bar {
+  --sbar-ink: #1d1d22;
+  --sbar-muted: #8a8d96;
+  --sbar-green-bg: #e4f4e9;
+  --sbar-green: #2f9e5a;
+  --sbar-red: #d6453c;
+  --sbar-red-bg: #fbe8e6;
+  --sbar-red-solid: #e2574c;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 28px;
+  border: 1px solid #ececef;
+  background: #fff;
+  box-shadow: 0 6px 24px rgba(16, 18, 30, 0.07), 0 1px 2px rgba(16, 18, 30, 0.04);
+}
+[data-theme="dark"] .stage-controls-cluster.stage-bar {
+  --sbar-ink: #f2f3f5;
+  --sbar-muted: #7d818b;
+  --sbar-green-bg: rgba(47, 158, 90, 0.18);
+  --sbar-green: #5fd18a;
+  --sbar-red-bg: rgba(214, 69, 60, 0.18);
+  --sbar-red: #ff8a80;
+}
+
+/* Icon-over-label buttons */
+.stage-bar .sbar-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 56px;
+  height: 58px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--sbar-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+.stage-bar .sbar-btn:hover:not(:disabled) { background: rgba(0, 0, 0, 0.04); }
+[data-theme="dark"] .stage-bar .sbar-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); }
+.stage-bar .sbar-btn:focus-visible, .stage-bar .sbar-pill:focus-visible, .stage-bar .sbar-caret:focus-visible { outline: 2px solid #5b5bf5; outline-offset: 2px; }
+.stage-bar .sbar-btn:disabled { opacity: .45; cursor: not-allowed; }
+.stage-bar .sbar-ico { position: relative; display: grid; place-items: center; width: 36px; height: 34px; }
+.stage-bar .sbar-label { font-size: 12.5px; line-height: 15px; font-weight: 500; letter-spacing: 0; white-space: nowrap; color: var(--sbar-ink); }
+.stage-bar .sbar-btn.active .sbar-ico { color: #4b4bd8; }
+.stage-bar .sbar-btn.off .sbar-ico { color: var(--sbar-muted); }
+
+/* Add — white circle with a gradient ring */
+.stage-bar .sbar-add .sbar-ico {
+  width: 34px; height: 34px; border-radius: 999px;
+  border: 2px solid transparent;
+  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, #3fc5ff 0%, #6f7bff 45%, #b46cff 75%, #ff7ac8 100%) border-box;
+  color: var(--sbar-ink);
+}
+[data-theme="dark"] .stage-bar .sbar-add .sbar-ico { background: linear-gradient(#17191e, #17191e) padding-box, linear-gradient(135deg, #3fc5ff 0%, #6f7bff 45%, #b46cff 75%, #ff7ac8 100%) border-box; }
+.stage-bar .sbar-add.live .sbar-ico { box-shadow: 0 0 0 4px rgba(111, 123, 255, 0.16); }
+
+/* Split controls (Transcribe, Captions) — caret sits beside the icon */
+.stage-bar .sbar-split { position: relative; display: inline-flex; }
+.stage-bar .sbar-split .sbar-btn { min-width: 72px; }
+.stage-bar .sbar-split .sbar-btn .sbar-ico { transform: translateX(-9px); }
+.stage-bar .sbar-caret {
+  position: absolute; top: 12px; left: calc(50% + 10px);
+  display: grid; place-items: center; width: 20px; height: 24px; padding: 0;
+  border: 0; border-radius: 6px; background: none; color: var(--sbar-ink); cursor: pointer;
+}
+.stage-bar .sbar-caret:hover:not(:disabled), .stage-bar .sbar-caret.open { background: rgba(0, 0, 0, 0.05); }
+.stage-bar .sbar-caret.open svg { transform: rotate(180deg); }
+.stage-bar .sbar-caret:disabled { color: #c9cbd1; cursor: default; }
+[data-theme="dark"] .stage-bar .sbar-caret:disabled { color: #4a4d55; }
+.stage-bar .sbar-live-dot { position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 999px; background: var(--sbar-red-solid); box-shadow: 0 0 0 2px #fff; animation: sbarPulse 1.4s ease-in-out infinite; }
+@keyframes sbarPulse { 50% { opacity: .35; } }
+
+/* Record */
+.stage-bar .stage-record-btn.recording .sbar-ico { color: var(--sbar-red-solid); }
+.stage-bar .stage-record-btn.recording .sbar-label { color: var(--sbar-red); font-variant-numeric: tabular-nums; }
+
+/* React */
+.stage-bar .sbar-emoji { font-size: 21px; line-height: 1; }
+.sbar-react-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 2px 4px 4px; }
+.sbar-react-grid button { height: 42px; border: 0; border-radius: 10px; background: transparent; font-size: 22px; cursor: pointer; transition: transform 120ms ease, background 120ms ease; }
+.sbar-react-grid button:hover { background: var(--surface); transform: translateY(-2px) scale(1.08); }
+
+/* Camera / Mic — tinted tiles */
+.stage-bar .sbar-tile .sbar-ico { width: 38px; height: 36px; border-radius: 10px; }
+.stage-bar .sbar-tile.on .sbar-ico { background: var(--sbar-green-bg); color: var(--sbar-green); }
+.stage-bar .sbar-tile.muted .sbar-ico { background: var(--sbar-red-bg); color: var(--sbar-red); }
+
+/* Back to the Listeners — wide pill */
+.stage-bar .sbar-pill {
+  display: inline-flex; align-items: center; gap: 12px;
+  height: 40px; margin: 0 6px 0 10px; padding: 0 20px;
+  border: 0; border-radius: 10px;
+  background: var(--sbar-red-bg); color: var(--sbar-red);
+  font: inherit; font-size: 14.5px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  transition: filter 120ms ease;
+}
+.stage-bar .sbar-pill svg { width: 21px; height: 21px; }
+.stage-bar .sbar-pill:hover { filter: brightness(0.97); }
+/* Listener layout: "Become a speaker" leads the bar */
+.stage-bar .sbar-pill.become { margin: 0 8px 0 0; background: var(--sbar-green-bg); color: var(--sbar-green); }
+
+/* Listener quick reactions + ⋯ */
+.stage-bar .sbar-quick { display: flex; align-items: center; gap: 2px; margin: 0 2px; }
+.stage-bar .sbar-quick-btn { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 12px; background: none; font-size: 24px; line-height: 1; cursor: pointer; transition: transform 120ms ease, background 120ms ease; }
+.stage-bar .sbar-quick-btn:hover { background: rgba(0, 0, 0, 0.04); transform: translateY(-2px) scale(1.08); }
+.stage-bar .sbar-quick-btn:active { transform: scale(0.94); }
+.stage-bar .sbar-more { min-width: 48px; }
+
+/* Leave — solid red tile */
+.stage-bar .sbar-leave .sbar-ico { width: 38px; height: 36px; border-radius: 10px; background: var(--sbar-red-solid); color: #fff; }
+.stage-bar .sbar-leave:hover .sbar-ico { background: #cf4337; }
+
+/* Caption size (Captions caret) */
+.stage-captions[data-size="sm"] .stage-caption-text { font-size: 14px; }
+.stage-captions[data-size="lg"] .stage-caption-text { font-size: 22px; line-height: 1.35; }
+
+/* Floating reactions over the stage canvas */
+.stage-reactions { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+.stage-reactions span { position: absolute; bottom: 12%; font-size: 34px; animation: sbarFloat 2.6s ease-out forwards; }
+@keyframes sbarFloat {
+  0% { transform: translateY(0) scale(.6); opacity: 0; }
+  12% { transform: translateY(-20px) scale(1.1); opacity: 1; }
+  100% { transform: translateY(-260px) scale(1); opacity: 0; }
+}
+
+/* Narrow screens: keep every label, let the bar scroll */
+@media (max-width: 900px) {
+  .stage-controls-cluster.stage-bar { gap: 2px; padding: 6px 8px; }
+  .stage-bar .sbar-pill { padding: 0 14px; font-size: 13px; }
+}
+
+
+/* ---------- Listener stage: empty branded canvas, tool rail, your avatar, corner controls ---------- */
+.stage-canvas.stage-studio {
+  background:
+    radial-gradient(60% 70% at 85% 85%, rgba(170, 236, 205, 0.95), transparent 70%),
+    radial-gradient(55% 60% at 80% 10%, rgba(178, 222, 228, 0.75), transparent 70%),
+    radial-gradient(70% 70% at 15% 90%, rgba(36, 120, 110, 0.9), transparent 70%),
+    linear-gradient(135deg, #17678a 0%, #3f8f9a 45%, #8fd6c0 100%);
+}
+.stage-canvas.stage-studio .stage-hd-badge { display: none; }
+.stage-empty { position: absolute; inset: 0; pointer-events: none; }
+.stage-rail {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 8px 4px;
+  width: 62px; background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(10, 30, 40, 0.18);
+  pointer-events: auto;
+}
+.stage-rail button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 2px; border: 0; border-radius: 9px; background: none; color: #1d1d22; font: inherit; font-size: 11px; font-weight: 500; cursor: pointer; }
+.stage-rail button:hover { background: #f1f2f5; }
+.stage-rail button.icon-only { padding: 8px 2px; }
+.stage-rail-div { height: 1px; margin: 4px 6px; background: #e6e7eb; }
+[data-theme="dark"] .stage-rail { background: #1b1e24; }
+[data-theme="dark"] .stage-rail button { color: #f2f3f5; }
+[data-theme="dark"] .stage-rail button:hover { background: #272a31; }
+[data-theme="dark"] .stage-rail-div { background: #2b2f37; }
+.stage-empty-me {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+  width: 42px; height: 42px; border-radius: 999px; background-size: cover; background-position: center;
+  border: 2px solid rgba(255, 255, 255, 0.85); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  pointer-events: auto; animation: sbarDockIn 240ms ease-out;
+}
+.stage-empty-me em { position: absolute; right: -6px; top: -8px; font-style: normal; font-size: 18px; }
+@keyframes sbarDockIn { from { transform: translate(-50%, 8px) scale(.8); opacity: 0; } }
+
+.stage-corner { position: absolute; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 8px; }
+.stage-corner.left { left: 16px; }
+.stage-corner.right { right: 16px; }
+.stage-corner-btn, .stage-countdown {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  height: 44px; min-width: 44px; padding: 0 10px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--bg-elevated, #fff); color: var(--text); cursor: pointer;
+}
+.stage-corner-btn:hover, .stage-corner-btn.active { background: var(--surface-2, #f4f4f6); }
+.stage-countdown { gap: 10px; padding: 0 6px 0 14px; cursor: default; }
+.stage-countdown .dot { width: 7px; height: 7px; border-radius: 999px; background: #c9ccd3; }
+.stage-countdown.running .dot { background: #e5484d; animation: sbarPulse 1.2s ease-in-out infinite; }
+.stage-countdown .time { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 50px; }
+.stage-countdown button { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-left: 1px solid var(--border); background: none; color: var(--text); cursor: pointer; }
+.stage-canvas.stage-studio .stage-captions { bottom: 66px; }
+/* Rail open: shift tiles / on-stage content clear of the tool rail */
+.stage-canvas.stage-studio.rail-open { padding-left: calc(var(--stage-frame-x) + 78px); }
+.stage-canvas.stage-studio.rail-open .stage-overlay { left: calc(var(--stage-frame-x) + 78px); }
+.stage-rail { z-index: 5; }
+.stage-rail-open {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%); z-index: 5;
+  display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px;
+  background: #fff; color: #1d1d22; box-shadow: 0 8px 24px rgba(10, 30, 40, 0.18); cursor: pointer;
+}
+.stage-rail-open:hover { background: #f1f2f5; }
+[data-theme="dark"] .stage-rail-open { background: #1b1e24; color: #f2f3f5; }

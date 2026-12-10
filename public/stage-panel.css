@@ -1,0 +1,178 @@
+/* Stage side panel — header tabs (Chat · Q&A · Polls + ⋮ overflow) and the Q&A tab.
+   Scoped to .sside-* / .sqa-* so the older .qa-* rules (still used by other panels) stay untouched. */
+
+.stage-side {
+  --sp-ink: #1d1d22;
+  --sp-muted: #6e717b;
+  --sp-faint: #9a9da6;
+  --sp-line: #e6e7eb;
+  --sp-soft: #f4f4f6;
+  --sp-card-open: #f6f6f7;
+  --sp-indigo: #5b5bf5;
+  --sp-indigo-soft: rgba(91, 91, 245, 0.1);
+  --sp-green: #2f8a4f;
+  --sp-green-soft: #e6f4ea;
+  border-radius: 18px;
+}
+[data-theme="dark"] .stage-side {
+  --sp-ink: #f2f3f5;
+  --sp-muted: #a2a6b0;
+  --sp-faint: #7d818b;
+  --sp-line: #2b2f37;
+  --sp-soft: #20232a;
+  --sp-card-open: #1d2026;
+  --sp-indigo-soft: rgba(124, 124, 255, 0.16);
+  --sp-green: #6fd394;
+  --sp-green-soft: rgba(47, 158, 90, 0.18);
+}
+
+/* ---------- Header ---------- */
+.stage-side-tabs.sside-head {
+  display: flex; align-items: center; gap: 4px;
+  padding: 8px 10px 0 12px;
+  overflow: visible;
+  border-bottom: 1px solid var(--sp-line);
+}
+.sside-tabs { display: flex; align-items: stretch; gap: 2px; flex: 1; min-width: 0; }
+.stage-side-tabs.sside-head .stage-side-tab {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 46px; padding: 0 12px !important;
+  font-size: 15px !important; line-height: 20px !important; font-weight: 600;
+  color: var(--sp-ink); white-space: nowrap; background: none; border: 0; cursor: pointer;
+}
+.stage-side-tabs.sside-head .stage-side-tab:hover { color: var(--sp-indigo); }
+.stage-side-tabs.sside-head .stage-side-tab.active { color: var(--sp-indigo); }
+.stage-side-tabs.sside-head .stage-side-tab.active::after { left: 4px; right: 4px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--sp-indigo); }
+.sside-badge {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: 999px; background: #ececef; color: var(--sp-ink);
+  font-size: 11.5px; font-weight: 700; line-height: 1;
+}
+[data-theme="dark"] .sside-badge { background: #2b2f37; }
+.stage-side-tab.active .sside-badge { background: var(--sp-indigo); color: #fff; }
+.sside-badge.live { color: #e5484d; background: rgba(229, 72, 77, 0.12); }
+
+.sside-icon { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border: 0; border-radius: 9px; background: none; color: var(--sp-ink); cursor: pointer; }
+.sside-icon:hover, .sside-icon.open { background: var(--sp-soft); }
+.sside-menu-wrap { position: relative; flex: none; }
+
+/* Shared dropdown (header ⋮ and per-question ⋮) */
+.sside-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30;
+  min-width: 190px; padding: 6px;
+  background: var(--bg-elevated, #fff); border: 1px solid var(--sp-line); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(16, 18, 30, 0.14);
+  display: flex; flex-direction: column;
+}
+.sside-menu button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--sp-ink); font: inherit; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; }
+.sside-menu button:hover { background: var(--sp-soft); }
+.sside-menu button.active { color: var(--sp-indigo); }
+.sside-menu button.danger { color: #d6453c; }
+.sside-menu button em { margin-left: auto; font-style: normal; font-size: 11px; font-weight: 700; color: #e5484d; }
+.sside-menu-div { height: 1px; margin: 4px 2px; background: var(--sp-line); }
+
+/* Footer */
+.sside-foot { flex: none; padding: 11px 12px 13px; border-top: 1px solid var(--sp-line); text-align: center; font-size: 12.5px; color: var(--sp-muted); }
+.sside-foot a { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; color: var(--sp-indigo); font-weight: 600; text-decoration: none; }
+.sside-foot a:hover { text-decoration: underline; }
+
+/* ---------- Q&A ---------- */
+.sqa { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.sqa-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.sqa-head { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.sqa-head h3 { flex: 1; margin: 0; font-size: 15px; font-weight: 700; color: var(--sp-ink); letter-spacing: -0.01em; }
+.sqa-count { padding: 4px 10px; border-radius: 999px; background: #ececef; color: var(--sp-ink); font-size: 12.5px; font-weight: 600; }
+[data-theme="dark"] .sqa-count { background: #2b2f37; }
+
+.sqa-search { display: flex; align-items: center; gap: 9px; height: 38px; padding: 0 12px; border-radius: 10px; background: var(--sp-soft); color: var(--sp-muted); cursor: text; }
+.sqa-search:focus-within { box-shadow: 0 0 0 2px var(--sp-indigo-soft); }
+.sqa-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--sp-ink); font: inherit; font-size: 14px; }
+.sqa-search input::placeholder { color: var(--sp-faint); }
+
+.sqa-card { position: relative; padding: 14px 12px 14px 16px; border: 1px solid var(--sp-line); border-radius: 14px; background: var(--bg-elevated, #fff); }
+.sqa-card.open { background: var(--sp-card-open); }
+.sqa-card.live { border-color: var(--sp-indigo); box-shadow: 0 0 0 1px var(--sp-indigo) inset; }
+.sqa-card-top { display: flex; align-items: flex-start; gap: 8px; }
+.sqa-q { flex: 1; margin: 0; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--sp-ink); word-break: break-word; }
+.sqa-menu-wrap { position: relative; flex: none; margin: -4px -6px 0 0; }
+.sqa-kebab { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 7px; background: none; color: var(--sp-muted); cursor: pointer; }
+.sqa-kebab:hover, .sqa-kebab[aria-expanded="true"] { background: var(--sp-soft); color: var(--sp-ink); }
+.sqa-menu { top: calc(100% + 2px); min-width: 180px; }
+
+.sqa-meta { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.sqa-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.sqa-line { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13.5px; color: var(--sp-muted); }
+.sqa-av { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 999px; background: #e9e9ec; color: var(--sp-ink); font-size: 10.5px; font-weight: 700; }
+[data-theme="dark"] .sqa-av { background: #2b2f37; }
+.sqa-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sqa-dot, .sqa-ago { flex: none; color: var(--sp-faint); }
+.sqa-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sqa-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: #ececef; color: var(--sp-ink); font-size: 12px; font-weight: 600; }
+[data-theme="dark"] .sqa-chip { background: #2b2f37; }
+.sqa-chip.ok { background: var(--sp-green-soft); color: var(--sp-green); }
+.sqa-chip.live { background: var(--sp-indigo-soft); color: var(--sp-indigo); }
+
+.sqa-vote { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--sp-line); border-radius: 999px; background: var(--bg-elevated, #fff); color: var(--sp-ink); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.sqa-vote:hover { border-color: var(--sp-indigo); }
+.sqa-vote.voted { border-color: var(--sp-indigo); background: var(--sp-indigo-soft); color: var(--sp-indigo); }
+.sqa-present { flex: none; border: 0; background: none; padding: 4px 2px; color: var(--sp-indigo); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.sqa-present:hover { text-decoration: underline; }
+
+
+.sqa-divider { display: flex; align-items: center; gap: 12px; margin: 8px 0 2px; }
+.sqa-divider span { font-size: 11.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--sp-muted); }
+.sqa-divider::after { content: ''; flex: 1; height: 1px; background: var(--sp-line); }
+.sqa-empty { padding: 18px 8px; text-align: center; font-size: 12.5px; color: var(--sp-muted); }
+
+.sqa-ask { flex: none; display: flex; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--sp-line); }
+.sqa-ask input { flex: 1; min-width: 0; height: 42px; padding: 0 14px; border: 1px solid #d9dae0; border-radius: 12px; background: var(--bg-elevated, #fff); color: var(--sp-ink); font: inherit; font-size: 14px; outline: 0; }
+.sqa-ask input:focus { border-color: var(--sp-indigo); }
+.sqa-ask input::placeholder { color: var(--sp-faint); }
+[data-theme="dark"] .sqa-ask input { border-color: #3a3e47; }
+.sqa-ask button { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 12px; background: #ececef; color: var(--sp-muted); cursor: not-allowed; transition: background 120ms ease, color 120ms ease; }
+.sqa-ask button.ready { background: var(--sp-indigo); color: #fff; cursor: pointer; }
+[data-theme="dark"] .sqa-ask button:not(.ready) { background: #2b2f37; }
+
+/* Polls tab: live state + remove */
+.pollp-live { margin-top: 16px; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #e5484d; }
+.pollp .pollp-remove { color: #d6453c; }
+.pollp .pollp-remove:hover { background: rgba(229, 72, 77, 0.08); border-color: rgba(229, 72, 77, 0.4); }
+
+/* ---------- Q&A: minimal card (overrides the base card rules above) ---------- */
+.sqa-scroll { gap: 8px; }
+.sqa-card, .sqa-card.open { padding: 14px 14px 12px; border-radius: 12px; background: var(--bg-elevated, #fff); border-color: var(--sp-line); }
+.sqa-card.open { box-shadow: inset 3px 0 0 var(--sp-indigo); }
+.sqa-card.answered { background: transparent; }
+.sqa-card.answered .sqa-q { color: var(--sp-muted); }
+.sqa-q { font-size: 14px; font-weight: 600; line-height: 1.45; }
+.sqa-kebab { width: 24px; height: 24px; color: var(--sp-faint); }
+.sqa-meta { margin-top: 8px; gap: 4px; }
+.sqa-line { font-size: 12.5px; gap: 5px; }
+.sqa-av { width: 18px; height: 18px; font-size: 9.5px; }
+.sqa-chips { gap: 4px; }
+.sqa-chip { padding: 1px 7px; font-size: 11px; }
+.sqa-vote { height: 26px; padding: 0 8px; gap: 3px; border: 0; border-radius: 7px; background: none; color: var(--sp-muted); font-size: 12.5px; }
+.sqa-vote:hover { background: var(--sp-soft); color: var(--sp-ink); }
+.sqa-vote.voted { background: var(--sp-indigo-soft); color: var(--sp-indigo); }
+.sqa-present { font-size: 12.5px; padding: 4px 6px; border-radius: 7px; }
+.sqa-present:hover { text-decoration: none; background: var(--sp-indigo-soft); }
+
+.sqa-actions { display: flex; align-items: center; gap: 2px; margin: 6px 0 0 -6px; }
+.sqa-link { height: 26px; padding: 0 6px; border: 0; border-radius: 7px; background: none; color: var(--sp-muted); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.sqa-link + .sqa-link::before { content: '·'; margin: 0 8px 0 0; color: var(--sp-faint); }
+.sqa-link:hover, .sqa-link.open { color: var(--sp-indigo); }
+
+.sqa-thread { margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--sp-line); display: flex; flex-direction: column; gap: 10px; }
+.sqa-reply-list { display: flex; flex-direction: column; gap: 10px; max-height: 220px; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; scrollbar-width: thin; }
+.sqa-reply.grouped { margin-top: -7px; }
+.sqa-reply-head { display: flex; align-items: baseline; gap: 5px; font-size: 12px; }
+.sqa-reply-head strong { color: var(--sp-ink); font-weight: 600; }
+.sqa-reply-role { color: var(--sp-indigo); font-size: 11px; font-weight: 600; }
+.sqa-reply-body p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--sp-ink); word-break: break-word; }
+.sqa-reply-form { position: relative; }
+.sqa-reply-form input { width: 100%; height: 34px; padding: 0 38px 0 12px; border: 0; border-radius: 9px; background: var(--sp-soft); color: var(--sp-ink); font: inherit; font-size: 13px; outline: 0; box-sizing: border-box; }
+.sqa-reply-form input:focus { box-shadow: 0 0 0 2px var(--sp-indigo-soft); }
+.sqa-reply-form input::placeholder { color: var(--sp-faint); }
+.sqa-reply-form button { position: absolute; right: 4px; top: 4px; display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 7px; background: none; color: var(--sp-faint); cursor: default; }
+.sqa-reply-form button.ready { color: var(--sp-indigo); cursor: pointer; }
+.sqa-reply-form button.ready:hover { background: var(--sp-indigo-soft); }

@@ -472,17 +472,6 @@
   flex-shrink: 0;
   overflow: visible;
 }
-.stage-timer {
-  position: absolute;
-  left: 28px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
-  min-width: 48px;
-}
 .stage-controls-cluster {
   display: flex;
   align-items: center;
@@ -668,7 +657,6 @@
   .stage-brand-frame.brand-hp .stage-brand-logo { --stage-logo-max-w: 48px; }
   .stage-brand-frame.brand-sony .stage-brand-logo { --stage-logo-max-w: 190px; }
   .stage-brand-frame.brand-stanford .stage-brand-logo { --stage-logo-max-w: 218px; }
-  .stage-timer { left: 16px; font-size: 12px; }
 }
 @media (max-width: 900px) {
   .stage-body { flex-direction: column; }
@@ -694,7 +682,6 @@
   .stage-caption-text { font-size: 14px; padding: 0; }
   .stage-controls-cluster { gap: 0; max-width: 100%; }
   .stage-cbtn { width: 46px; font-size: 9px; }
-  .stage-timer { display: none; }
   .stage-canvas {
     --stage-frame-x: 12px;
     --stage-frame-top: 50px;
