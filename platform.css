@@ -3756,6 +3756,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 .plat-side-foot {
   position: absolute; top: 50%; right: -13px; margin: 0; padding: 0;
   transform: translateY(-50%); border: 0; z-index: 12;
+  background: transparent; /* the handle overhangs the page; only the round button is painted */
 }
 .plat-collapse {
   width: 26px; height: 34px; padding: 0; justify-content: center; gap: 0;
@@ -4840,7 +4841,6 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 :root:not([data-theme="dark"]) .plat-side,
 :root:not([data-theme="dark"]) .plat-side .plat-logo,
 :root:not([data-theme="dark"]) .plat-side .plat-nav,
-:root:not([data-theme="dark"]) .plat-side .plat-side-foot,
 :root:not([data-theme="dark"]) .spaces-reference-nav {
   background-color: #FFFFFF !important;
   background-image: none !important;
