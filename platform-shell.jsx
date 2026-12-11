@@ -1,4 +1,4 @@
-/* global React, ReactDOM, Icon, PlatformPages, PLATFORM, CreateEventModal, CreateEventIntro, ChangePlanModal, SpacePickerModal, IntegrationsPage, SpacesDashboard */
+/* global React, ReactDOM, Icon, PlatformPages, PLATFORM, CreateEventModal, RegistrationApp, ChangePlanModal, SpacePickerModal, IntegrationsPage, SpacesDashboard */
 // Event Platform — shell (sidebar + header), Home dashboard, page router
 
 const { useState: useShellState, useRef: useShellRef, useEffect: useShellFx, useCallback: useShellCallback } = React;
@@ -939,13 +939,18 @@ function Mini({ icon, value, label }) {
 }
 
 function PlatformDashboard({ onEnterRoom, theme, onToggleTheme, dashMode = 'platform', onDashModeChange, user }) {
-  const [page, setPage] = useShellState('home');
+  // Registration/Events deep links (#/dashboard/team/:id/registration|events…, #/e/:id) reopen their page on refresh.
+  const [page, setPage] = useShellState(() => {
+    const h = location.hash;
+    if (/^#\/dashboard\/team\/[^/]+\/registration/.test(h)) return 'registration';
+    if (/^#\/(e\/|dashboard\/team\/[^/]+\/events)/.test(h)) return 'events';
+    return 'home';
+  });
+  const [navSeq, setNavSeq] = useShellState(0);
   const [collapsed, setCollapsed] = useShellState(false);
   const [navOpen, setNavOpen] = useShellState(false);
   const [userOpen, setUserOpen] = useShellState(false);
   const [analyticsEvent, setAnalyticsEvent] = useShellState(null);
-  const [createStage, setCreateStage] = useShellState('type');
-  const [createType, setCreateType] = useShellState('webinar');
   const [editEvent, setEditEvent] = useShellState(null);
   const [editStep, setEditStep] = useShellState(null);
   const [modal, setModal] = useShellState(null);
@@ -998,35 +1003,39 @@ function PlatformDashboard({ onEnterRoom, theme, onToggleTheme, dashMode = 'plat
     );
   }
 
-  const openCreate = () => { setEditEvent(null); setEditStep(null); setCreateStage('type'); go('registration'); };
+  const openCreate = () => { setEditEvent(null); setEditStep(null); go('registration'); };
+  // Editing a dashboard (Home) event keeps the existing editor; new events go through RegistrationApp.
   const openEditEvent = (event, step = 'details') => {
     setEditEvent(event);
     setEditStep(step);
-    setCreateStage('build');
     go('registration');
   };
   const openPlan = () => setModal('plan');
   const openSpacePicker = () => setModal('space');
   const pickSpace = (space) => { setModal(null); onEnterRoom(space); };
 
-  const go = (id) => { setPage(id); setAnalyticsEvent(null); setNavOpen(false); };
+  const go = (id) => {
+    // Leaving Registration/Events drops its deep link so a refresh lands on the page actually shown.
+    if (id !== 'registration' && id !== 'events' && location.hash) history.replaceState(null, '', location.pathname + location.search);
+    setPage(id); setNavSeq(n => n + 1); setAnalyticsEvent(null); setNavOpen(false);
+  };
   const openAnalytics = (evId) => { setPage('analytics'); setAnalyticsEvent(evId); setNavOpen(false); };
 
   let content;
   switch (page) {
     case 'home': content = <HomePage headerTarget={headerTarget} onEnterRoom={openSpacePicker} onNav={go} onCreateEvent={openCreate} onEditEvent={openEditEvent} onToast={showToast}/>; break;
     case 'spaces': content = <PP.SpacesPage onEnter={pickSpace}/>; break;
-    case 'events': content = <PP.EventsPage onOpenAnalytics={openAnalytics} onCreateEvent={openCreate} onEditEvent={openEditEvent} onEnterRoom={openSpacePicker} onToast={showToast}/>; break;
-    case 'registration': content = createStage === 'build'
+    case 'events': content = <RegistrationApp key={`events-${navSeq}`} mode="events" onToast={showToast}/>; break;
+    case 'registration': content = editEvent
       ? <CreateEventModal
           inline
           editEvent={editEvent}
           initialView={editStep || 'details'}
           onClose={() => { setEditEvent(null); setEditStep(null); go('home'); }}
           onToast={showToast}
-          eventType={createType}
+          eventType="webinar"
         />
-      : <CreateEventIntro stage={createStage} setStage={setCreateStage} type={createType} setType={setCreateType} onCancel={() => go('home')} onToast={showToast}/>;
+      : <RegistrationApp key={`registration-${navSeq}`} mode="create" onToast={showToast}/>;
       break;
     case 'people': content = <PP.PeoplePage/>; break;
     case 'engagement': content = <PP.AnalyticsView initialEvent={analyticsEvent}/>; break;
