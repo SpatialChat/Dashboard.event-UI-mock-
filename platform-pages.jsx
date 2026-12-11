@@ -148,6 +148,102 @@ function AnalyticsEngagementPanel({ ev }) {
   );
 }
 
+/* Event analytics tab: the registration side of an event — page views → registrations → attendance,
+   when people signed up, which tickets they took and where they came from. Attendance numbers come
+   from the same kpis the other tabs use, so the funnel and the Attendance tab always agree. */
+function EventAnalyticsPanel({ ev }) {
+  const reg = ev.registration;
+  if (!reg) {
+    return (
+      <div className="ea-empty">
+        <strong>No registration data for this event</strong>
+        <p>Event analytics appear when people register through a SpatialChat Registration page.</p>
+      </div>
+    );
+  }
+  const pct = (a, b) => (b ? (a / b) * 100 : 0);
+  const fmtPct = (v) => `${v.toFixed(1)}%`;
+  const attended = ev.kpis.uniqueAttendees;
+  const stayed = Math.round(attended * (ev.kpis.stayed30 / 100));
+  const revenue = reg.tickets.reduce((sum, t) => sum + t.price * t.sold, 0);
+  const paidSold = reg.tickets.filter(t => t.price > 0).reduce((sum, t) => sum + t.sold, 0);
+  const funnel = [
+    { label: 'Page views', value: reg.pageViews },
+    { label: 'Registered', value: reg.registered },
+    { label: 'Attended', value: attended },
+    { label: 'Stayed 30+ min', value: stayed },
+  ];
+  const maxDay = Math.max(...reg.daily.map(d => d.n), 1);
+  const peakDay = reg.daily.reduce((best, d) => (d.n > best.n ? d : best), reg.daily[0]);
+  const lastWeek = reg.daily.slice(-7).reduce((sum, d) => sum + d.n, 0);
+  return (
+    <div className="premium-analytics-report ea-panel">
+      <section className="premium-key-metrics">
+        <div className="premium-section-heading">
+          <h2>Event analytics</h2>
+          <span>Registration page through to attendance</span>
+        </div>
+        <div className="premium-metric-row ea-metric-row">
+          <article><span>Registrations</span><strong>{reg.registered.toLocaleString()}</strong><small>{lastWeek} in the final week</small></article>
+          <article><span>Page conversion</span><strong>{fmtPct(pct(reg.registered, reg.pageViews))}</strong><small>{reg.pageViews.toLocaleString()} page views</small></article>
+          <article><span>Show-up rate</span><strong>{fmtPct(pct(attended, reg.registered))}</strong><small>{attended} of {reg.registered} registered attended</small></article>
+          <article><span>Ticket revenue</span><strong>${revenue.toLocaleString()}</strong><small>{paidSold ? `${paidSold} paid tickets` : 'Free event'}</small></article>
+        </div>
+      </section>
+
+      <div className="ea-grid">
+        <section className="ea-card">
+          <header><h3>Registration funnel</h3><span>Bar length is the share of page views</span></header>
+          <ol className="ea-funnel">
+            {funnel.map((step, i) => {
+              const share = pct(step.value, funnel[0].value);
+              const fromPrev = i ? pct(step.value, funnel[i - 1].value) : 100;
+              return (
+                <li key={step.label}>
+                  <div className="ea-funnel-label"><span>{step.label}</span><strong>{step.value.toLocaleString()}</strong></div>
+                  <div className="ea-funnel-track"><i style={{ width: `${Math.max(share, 1.5)}%` }}/></div>
+                  <div className="ea-funnel-note">{i === 0 ? 'Everyone who opened the event page' : `${fmtPct(fromPrev)} of ${funnel[i - 1].label.toLowerCase()}`}</div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        <section className="ea-card">
+          <header><h3>Registrations by day</h3><span>Busiest day: {peakDay.d} · {peakDay.n}</span></header>
+          <div className="ea-bars" role="img" aria-label={`Registrations per day, ${reg.daily[0].d} to ${reg.daily[reg.daily.length - 1].d}`}>
+            {reg.daily.map(d => (
+              <span key={d.d} className="ea-bar" title={`${d.d}: ${d.n}`}>
+                <em>{d.n || ''}</em>
+                <i style={{ height: `${(d.n / maxDay) * 100}%` }}/>
+              </span>
+            ))}
+          </div>
+          <div className="ea-bars-axis"><span>{reg.daily[0].d}</span><span>{reg.daily[reg.daily.length - 1].d}</span></div>
+        </section>
+      </div>
+
+      <section className="premium-breakdown">
+        <header><div><h2>Traffic sources</h2><p>Where registrations came from, and how well each source converted.</p></div></header>
+        <div className="premium-breakdown-table">
+          <div className="head"><span>Source</span><span>Page views</span><span>Registrations</span><span>Conversion</span></div>
+          {reg.sources.map(src => <div key={src.name}><strong>{src.name}</strong><span>{src.views.toLocaleString()}</span><span>{src.regs}</span><span>{fmtPct(pct(src.regs, src.views))}</span></div>)}
+          <div className="total"><strong>Total</strong><span>{reg.pageViews.toLocaleString()}</span><span>{reg.registered}</span><span>{fmtPct(pct(reg.registered, reg.pageViews))}</span></div>
+        </div>
+      </section>
+
+      <section className="premium-breakdown">
+        <header><div><h2>Tickets</h2><p>Sold per ticket type.</p></div></header>
+        <div className="premium-breakdown-table">
+          <div className="head"><span>Ticket</span><span>Price</span><span>Sold</span><span>Revenue</span></div>
+          {reg.tickets.map(t => <div key={t.name}><strong>{t.name}</strong><span>{t.price ? `$${t.price}` : 'Free'}</span><span>{t.sold}</span><span>${(t.price * t.sold).toLocaleString()}</span></div>)}
+          <div className="total"><strong>Total</strong><span>—</span><span>{reg.registered}</span><span>${revenue.toLocaleString()}</span></div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function PremiumAnalyticsReport({ ev, tab, S }) {
   const series = ev.concurrency || [];
   const totalActions = (ev.actions || []).reduce((sum, action) => sum + action.count, 0);
@@ -201,6 +297,7 @@ function PremiumAnalyticsReport({ ev, tab, S }) {
 
   if (tab === 'engagement') return <AnalyticsEngagementPanel ev={ev}/>;
   if (tab === 'rooms') return <div className="premium-analytics-section"><S.RoomsSection ev={ev}/></div>;
+  if (tab === 'event') return <EventAnalyticsPanel ev={ev}/>;
 
   return (
     <div className="premium-analytics-report">
@@ -371,7 +468,7 @@ function AnalyticsView({ onEnterRoom, initialEvent }) {
 
       <div className="premium-analytics-controls">
         <div className="premium-analytics-tabs">
-          {[['overview','Overview'],['attendance','Attendance'],['engagement','Engagement'],['rooms','Rooms']].map(([id,label]) => <button type="button" key={id} className={reportTab === id ? 'active' : ''} onClick={() => setReportTab(id)}>{label}</button>)}
+          {[['overview','Overview'],['attendance','Attendance'],['engagement','Engagement'],['rooms','Rooms'],['event','Event analytics']].map(([id,label]) => <button type="button" key={id} className={reportTab === id ? 'active' : ''} onClick={() => setReportTab(id)}>{label}</button>)}
         </div>
         <div className="stripe-analytics-toolbar analytics-filterbar">
           <label className="stripe-filter"><b>Event</b><select aria-label="Analytics event" value={eventId} onChange={event => setEventId(event.target.value)}>{events.map(event => <option key={event.id} value={event.id}>{event.space}</option>)}</select><Icon.caretDown size={12}/></label>

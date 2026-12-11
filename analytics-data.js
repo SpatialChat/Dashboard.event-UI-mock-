@@ -11,6 +11,25 @@ window.EVENTS_DATA = {
     tz: 'Los Angeles (UTC-7)',
     status: 'analyzed',
     accent: '#5B5BF5',
+    // Registration funnel for the "Event analytics" tab (page → registration → attendance).
+    registration: {
+      pageViews: 1180,
+      registered: 142,
+      daily: [
+        {d:'May 6',n:3},{d:'May 7',n:5},{d:'May 8',n:4},{d:'May 9',n:2},{d:'May 10',n:6},{d:'May 11',n:9},{d:'May 12',n:7},
+        {d:'May 13',n:11},{d:'May 14',n:8},{d:'May 15',n:10},{d:'May 16',n:14},{d:'May 17',n:17},{d:'May 18',n:21},{d:'May 19',n:25},
+      ],
+      tickets: [
+        {name:'General admission', price:0, sold:118},
+        {name:'Supporter', price:25, sold:24},
+      ],
+      sources: [
+        {name:'Email invite', views:412, regs:61},
+        {name:'Direct link', views:338, regs:44},
+        {name:'LinkedIn', views:251, regs:23},
+        {name:'Partner newsletter', views:179, regs:14},
+      ],
+    },
     kpis: {
       uniqueAttendees: 83,
       attendeeMix: '78 anonymous guests · 5 members',
@@ -116,6 +135,23 @@ window.EVENTS_DATA = {
     tz: 'PDT (10:39 AM – 12:28 PM)',
     status: 'analyzed',
     accent: '#16A34A',
+    registration: {
+      pageViews: 214,
+      registered: 31,
+      daily: [
+        {d:'Apr 3',n:1},{d:'Apr 4',n:0},{d:'Apr 5',n:2},{d:'Apr 6',n:1},{d:'Apr 7',n:3},{d:'Apr 8',n:1},{d:'Apr 9',n:2},
+        {d:'Apr 10',n:2},{d:'Apr 11',n:1},{d:'Apr 12',n:3},{d:'Apr 13',n:2},{d:'Apr 14',n:4},{d:'Apr 15',n:5},{d:'Apr 16',n:4},
+      ],
+      tickets: [
+        {name:'Classmate', price:0, sold:26},
+        {name:'Guest', price:0, sold:5},
+      ],
+      sources: [
+        {name:'Alumni email', views:131, regs:22},
+        {name:'Class Facebook group', views:58, regs:7},
+        {name:'Direct link', views:25, regs:2},
+      ],
+    },
     kpis: {
       uniqueAttendees: 24,
       attendeeMix: '18 guests · 6 members',
